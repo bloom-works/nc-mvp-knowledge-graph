@@ -1,0 +1,20 @@
+[tool.poetry]
+name = "nc-markdown-downloader"
+version = "0.1.0"
+description = "Download markdown for URLs using the Cloudflare Browser Run markdown endpoint"
+authors = ["You <you@example.com>"]
+readme = "README.md"
+packages = [{ include = "nc_markdown_downloader", from = "src" }]
+
+[tool.poetry.dependencies]
+python = "^3.14"
+httpx = "^0.28.1"
+python-dotenv = "^1.2.2"
+typer = "^0.24.1"
+
+[tool.poetry.scripts]
+cfmd = "nc_markdown_downloader.main:app"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
