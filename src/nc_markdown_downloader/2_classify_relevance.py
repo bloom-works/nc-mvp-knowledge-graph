@@ -13,6 +13,10 @@ MANIFEST_PATH = OUT_DIR / "manifest.csv"
 OUTPUT_PATH = OUT_DIR / "manifestRelevant.csv"
 
 
+def is_empty(markdown_text: str) -> bool:
+    return not markdown_text.strip()
+
+
 def read_csv_rows(path: Path) -> list[dict[str, str]]:
     if not path.exists():
         return []
@@ -163,6 +167,19 @@ def main() -> None:
 
         file_path = OUT_DIR / filename
         markdown_text = file_path.read_text(encoding="utf-8", errors="ignore")
+
+        if is_empty(markdown_text):
+            output_row = {
+                "url": url,
+                "filename": filename,
+                "isRelevant": "False",
+            }
+            append_output_row(output_row)
+            existing_rows.append(output_row)
+
+            print(f"[empty] {filename} -> False")
+            added += 1
+            continue
 
         print(f"[classify] {filename}")
 

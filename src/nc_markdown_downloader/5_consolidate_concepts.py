@@ -12,10 +12,10 @@ OUT_DIR = Path("out")
 SUMMARY_PATH = OUT_DIR / "document_concepts_summary.json"
 OUTPUT_PATH = OUT_DIR / "document_concepts_consolidated.json"
 
-MIN_ACTION_COUNT = 3
-MIN_OBJECT_COUNT = 4
-MAX_ACTIONS = 12
-MAX_OBJECTS = 18
+MIN_ACTION_COUNT = 2
+MIN_OBJECT_COUNT = 3
+MAX_ACTIONS = 14
+MAX_OBJECTS = 24
 MAX_WORDS_PER_CANDIDATE = 4
 
 JUNK_SUBSTRINGS = [
@@ -41,6 +41,17 @@ JUNK_SUBSTRINGS = [
     "twitter",
     "youtube",
     "linkedin",
+]
+
+BANNER_ALERT_SUBSTRINGS = [
+    "fraudulent text",
+    "text scam",
+    "text scams",
+    "scam text",
+    "scam message",
+    "scam messages",
+    "fraud alert",
+    "spam",
 ]
 
 GENERIC_ACTION_STOPWORDS = {
@@ -70,7 +81,7 @@ def get_client_and_model() -> tuple[OpenAI, str]:
     load_dotenv()
 
     api_key = os.getenv("OPENAI_API_KEY", "").strip()
-    model = os.getenv("OPENAI_MODEL", "gpt-5.4-nano").strip()
+    model = "gpt-5.4-mini"  # use a better model for this
 
     if not api_key:
         raise ValueError("Missing OPENAI_API_KEY in .env")
@@ -93,6 +104,10 @@ def is_junk_candidate(term: str, kind: str) -> bool:
         return True
 
     if any(junk in normalized for junk in JUNK_SUBSTRINGS):
+        return True
+
+    # very targeted cleanup for repeated sitewide banner/alert language
+    if any(junk in normalized for junk in BANNER_ALERT_SUBSTRINGS):
         return True
 
     if len(normalized.split()) > MAX_WORDS_PER_CANDIDATE:
@@ -124,7 +139,7 @@ def sort_counts_desc(counts: dict[str, int]) -> dict[str, int]:
 
 def build_prompt(action_counts: dict[str, int], object_counts: dict[str, int]) -> str:
     return f"""
-You are consolidating extracted service concepts into a very small, high-precision vocabulary for a government-services graph.
+You are consolidating extracted service concepts into a compact, useful vocabulary for a government-services graph.
 
 Return JSON only in this exact shape:
 {{
@@ -138,44 +153,43 @@ Return JSON only in this exact shape:
 }}
 
 Hard constraints:
-- Be very strict.
+- Be selective, but do not over-compress.
 - Output at most {MAX_ACTIONS} actions.
 - Output at most {MAX_OBJECTS} objects.
 - Every alias in "actions" and "objects" must come directly from the candidate lists below.
 - Do not invent new aliases.
 - Canonical names may be normalized summaries, but they must stay close to the candidate language.
 - Canonical names must be short, lowercase, and reusable.
-- Prefer precision over recall.
-- Merge aggressively.
-- If unsure, omit it.
 
 Selection rules for actions:
-- Keep only durable, reusable user tasks.
-- Favor verbs like renew, apply, pay, report, register, file, check, contact, replace, schedule, update.
-- Drop vague, overlapping, or page-mechanic actions unless clearly useful across many documents.
-- Do not keep actions that mainly reflect browsing or generic website use.
+- Keep durable, reusable user tasks.
+- Prefer concrete service-task actions over generic website behavior.
+- It is okay to keep specific actions like:
+  "renew vehicle registration", "request public records", "file consumer complaint".
+- Avoid page-mechanic actions and obvious UI behavior.
+- Do not collapse everything into overly generic verbs if the specific task wording is more meaningful.
 
 Selection rules for objects:
-- Keep only concrete, user-facing service objects.
-- Good examples: driver license, vehicle registration, vehicle title, tax refund, birth certificate, fishing license, permit.
+- Keep concrete, user-facing service objects.
+- Good examples: driver license, vehicle registration, tax refund, court date, public hearing, permit application.
 - Do NOT keep:
   - places
-  - agencies
-  - institutions
-  - offices
   - websites
   - UI elements
   - page sections
-  - scams, incidents, or news topics
-  - broad program areas
-  - generic words like "services", "help", "information", or "assistance" unless they clearly refer to a durable service object
+  - generic site chrome
+  - repeated banner/alert language
+- But do keep distinct durable service concepts when they are meaningfully different.
+- Do not over-merge semantically different objects just because they are loosely related.
+  For example, do not collapse distinct concepts like "court records" and "documents" unless the match is clearly justified.
 
 Additional guidance:
-- Merge near-duplicates into a broader canonical concept.
-- Keep only concepts genuinely useful across multiple documents.
+- Merge near-duplicates when they are truly near-duplicates.
+- Do not force broad abstractions if a more specific service concept is more useful.
+- Keep concepts genuinely useful across multiple documents.
 - Use "dropped" for rejected candidates that looked plausible but should not be kept.
-- Do not try to preserve every phrase.
-- Smaller is better.
+- Prefer a practical service vocabulary over an ultra-minimal one.
+- Smaller is better, but losing important distinctions is bad.
 
 Candidate actions with counts:
 {json.dumps(action_counts, indent=2, ensure_ascii=False)}

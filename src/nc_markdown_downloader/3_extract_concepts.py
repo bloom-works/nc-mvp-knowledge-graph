@@ -56,7 +56,7 @@ def extract_concepts(client: OpenAI, model: str, markdown_text: str) -> dict:
     truncated = markdown_text[:18000]
 
     prompt = f"""
-You are extracting conservative service concepts from markdown content.
+You are extracting a very small, conservative set of service concepts from markdown content.
 
 Return JSON only in this shape:
 {{
@@ -66,17 +66,37 @@ Return JSON only in this shape:
 
 Rules:
 - Be conservative.
-- Extract only concepts that are genuinely supported by the page.
-- Actions should be short verb phrases or verbs users do, like:
-  apply, renew, replace, pay, report, register, find, request, check, file
-- Objects should be short noun phrases users act on, like:
-  driver license, tax refund, unemployment benefits, ferry reservation
-- Ignore navigation, menus, repeated boilerplate, headers, social media, and generic site chrome.
+- Extract only concepts that are genuinely central to the page.
+- Return at most 3 actions.
+- Return at most 5 objects.
+- Smaller is better. If unsure, leave it out.
+
+Actions:
+- Actions should represent meaningful user tasks.
+- Prefer short task-oriented actions like:
+  "renew license", "register vehicle", "file complaint", "check court date", "pay ticket"
+- Avoid actions that are too generic by themselves, such as:
+  "apply", "check", "find", "request", "file"
+  unless that generic action is clearly the main user task of the page.
+- Do not list every procedural sub-step.
+- Avoid weak or procedural verbs like:
+  "bring", "prove", "take", "complete", "view details", "close", "manage details", "accept terms"
+- Ignore generic website actions and UI behavior.
+
+Objects:
+- Objects should be short noun phrases users act on.
+- Prefer durable service objects like:
+  "driver license", "vehicle registration", "tax refund", "court date", "consumer complaint"
+- Avoid generic or low-value objects like:
+  "document", "form", "page", "website", "services", "information"
+- Avoid requirement/evidence phrases unless they are clearly the central object of the page.
+- Avoid menus, navigation, repeated boilerplate, headers, footers, social media, and generic site chrome.
+
+General guidance:
+- Prefer user-task/service concepts, not broad political, institutional, or marketing language.
 - Ignore names of people unless truly central to a service.
-- Prefer user-task/service concepts, not broad political or marketing language.
-- If unsure, leave it out.
 - Deduplicate and lowercase everything.
-- Keep each array short and focused.
+- Only include the few concepts a human would use to describe what this page is mainly for.
 
 Markdown:
 {truncated}
