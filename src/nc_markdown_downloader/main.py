@@ -322,11 +322,12 @@ async def process_one(
     timestamp_utc = datetime.now(UTC).isoformat()
 
     if run_state.stop_requested:
+        status = "not_started_stopped_early"
         row = {
             "timestamp_utc": timestamp_utc,
             "url": url,
             "filename": filename,
-            "status": "not_started_stopped_early",
+            "status": status,
             "base_url": base_url,
             "title": "",
             "error": "Run stopped early due to too many consecutive 429 errors.",
@@ -423,11 +424,12 @@ async def process_one(
 
     except Exception as exc:
         run_state.consecutive_429s = 0
+        status = "failed"
         row = {
             "timestamp_utc": timestamp_utc,
             "url": url,
             "filename": filename,
-            "status": "failed",
+            "status": status,
             "base_url": base_url,
             "title": "",
             "error": str(exc),
@@ -437,7 +439,7 @@ async def process_one(
             typer.echo(f"[manifest] added row for {url} [{status}]")
         else:
             typer.echo(f"[manifest] unchanged for {url} [{status}]")
-        typer.echo(f"[fail] {url} [failed]")
+        typer.echo(f"[fail] {url} [{status}]")
         return row
 
 
