@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+from typing import Any
 
 from dotenv import load_dotenv
 from openai import OpenAI
@@ -11,8 +12,53 @@ OUT_DIR = Path("out")
 SUMMARY_PATH = OUT_DIR / "document_concepts_summary.json"
 OUTPUT_PATH = OUT_DIR / "document_concepts_consolidated.json"
 
+MIN_ACTION_COUNT = 3
+MIN_OBJECT_COUNT = 4
+MAX_ACTIONS = 12
+MAX_OBJECTS = 18
+MAX_WORDS_PER_CANDIDATE = 4
 
-def load_summary(path: Path) -> dict:
+JUNK_SUBSTRINGS = [
+    "privacy policy",
+    "home page",
+    "website",
+    "feedback",
+    "cookie",
+    "cookies",
+    "menu",
+    "navigation",
+    "search results",
+    "learn more",
+    "view details",
+    "click",
+    "tap here",
+    "read more",
+    "skip to main content",
+    "official website",
+    "follow us",
+    "facebook",
+    "instagram",
+    "twitter",
+    "youtube",
+    "linkedin",
+]
+
+GENERIC_ACTION_STOPWORDS = {
+    "issue",
+    "request assistance",
+}
+
+GENERIC_OBJECT_STOPWORDS = {
+    "services",
+    "assistance",
+    "help",
+    "information",
+    "page",
+    "website",
+}
+
+
+def load_summary(path: Path) -> dict[str, Any]:
     if not path.exists():
         raise FileNotFoundError(f"Missing file: {path}")
 
@@ -32,13 +78,53 @@ def get_client_and_model() -> tuple[OpenAI, str]:
     return OpenAI(api_key=api_key), model
 
 
+def normalize_term(term: str) -> str:
+    return " ".join(term.casefold().strip().split())
+
+
 def filter_candidates(counts: dict[str, int], min_count: int) -> dict[str, int]:
     return {term: count for term, count in counts.items() if count >= min_count}
 
 
+def is_junk_candidate(term: str, kind: str) -> bool:
+    normalized = normalize_term(term)
+
+    if not normalized:
+        return True
+
+    if any(junk in normalized for junk in JUNK_SUBSTRINGS):
+        return True
+
+    if len(normalized.split()) > MAX_WORDS_PER_CANDIDATE:
+        return True
+
+    if kind == "action" and normalized in GENERIC_ACTION_STOPWORDS:
+        return True
+
+    if kind == "object" and normalized in GENERIC_OBJECT_STOPWORDS:
+        return True
+
+    return False
+
+
+def drop_junk_candidates(counts: dict[str, int], kind: str) -> dict[str, int]:
+    cleaned: dict[str, int] = {}
+
+    for term, count in counts.items():
+        if is_junk_candidate(term, kind=kind):
+            continue
+        cleaned[term] = count
+
+    return cleaned
+
+
+def sort_counts_desc(counts: dict[str, int]) -> dict[str, int]:
+    return dict(sorted(counts.items(), key=lambda item: (-item[1], item[0].casefold())))
+
+
 def build_prompt(action_counts: dict[str, int], object_counts: dict[str, int]) -> str:
     return f"""
-You are consolidating extracted service concepts into a compact vocabulary for a graph/RAG system.
+You are consolidating extracted service concepts into a very small, high-precision vocabulary for a government-services graph.
 
 Return JSON only in this exact shape:
 {{
@@ -47,52 +133,49 @@ Return JSON only in this exact shape:
   }},
   "objects": {{
     "canonical_object_name": ["alias 1", "alias 2"]
-  }}
+  }},
+  "dropped": ["candidate 1", "candidate 2"]
 }}
 
-Goal:
-- Build a compact, reusable concept dictionary.
-- Keep it much smaller than the raw extracted lists.
-- Prefer something in the range of roughly 2x-3x the size of the original hand-made seed list, not hundreds of entries.
-- Merge near-duplicates and over-specific variants into broader canonical concepts.
-- Drop obvious UI junk, boilerplate, website chrome, and weird one-offs.
-- Prefer concepts useful for public-service and task-oriented retrieval.
+Hard constraints:
+- Be very strict.
+- Output at most {MAX_ACTIONS} actions.
+- Output at most {MAX_OBJECTS} objects.
+- Every alias in "actions" and "objects" must come directly from the candidate lists below.
+- Do not invent new aliases.
+- Canonical names may be normalized summaries, but they must stay close to the candidate language.
+- Canonical names must be short, lowercase, and reusable.
+- Prefer precision over recall.
+- Merge aggressively.
+- If unsure, omit it.
 
-Important rules:
-- Be conservative.
-- Canonical keys should be short, normalized, lowercase.
-- Aliases should also be lowercase.
-- Keep only concepts that are genuinely useful across multiple documents.
-- Merge variants into a broader category where possible.
-- Do not preserve every phrase.
-- Favor user tasks and service entities over page mechanics.
-- Avoid junk like "click", "view details", "home page", "cookies", "website feedback", etc.
-- Avoid person names and political branding unless they clearly represent a durable service concept.
-- For actions, prefer reusable verbs like:
-  renew, apply, pay, report, replace, register, file, request, check, search
-- For objects, prefer reusable service nouns like:
-  driver license, permit, vehicle registration, tax refund, unemployment benefits, court date
+Selection rules for actions:
+- Keep only durable, reusable user tasks.
+- Favor verbs like renew, apply, pay, report, register, file, check, contact, replace, schedule, update.
+- Drop vague, overlapping, or page-mechanic actions unless clearly useful across many documents.
+- Do not keep actions that mainly reflect browsing or generic website use.
 
-Original seed style:
-ACTIONS = {{
-    "renew": ["renew", "renewal"],
-    "apply": ["apply", "application"],
-    "pay": ["pay", "payment"],
-    "report": ["report", "complaint", "notify"],
-    "replace": ["replace", "replacement", "duplicate"],
-    "register": ["register", "registration"],
-}}
+Selection rules for objects:
+- Keep only concrete, user-facing service objects.
+- Good examples: driver license, vehicle registration, vehicle title, tax refund, birth certificate, fishing license, permit.
+- Do NOT keep:
+  - places
+  - agencies
+  - institutions
+  - offices
+  - websites
+  - UI elements
+  - page sections
+  - scams, incidents, or news topics
+  - broad program areas
+  - generic words like "services", "help", "information", or "assistance" unless they clearly refer to a durable service object
 
-OBJECTS = {{
-    "licence": ["licence", "license", "id card", "real id"],
-    "permit": ["permit"],
-    "ticket": ["ticket"],
-    "fine": ["fine", "penalty"],
-    "benefit": ["benefit", "assistance"],
-    "tax": ["tax", "refund"],
-    "vehicle": ["vehicle", "car", "driving", "driver", "dmv"],
-    "fishing": ["fishing", "angler"],
-}}
+Additional guidance:
+- Merge near-duplicates into a broader canonical concept.
+- Keep only concepts genuinely useful across multiple documents.
+- Use "dropped" for rejected candidates that looked plausible but should not be kept.
+- Do not try to preserve every phrase.
+- Smaller is better.
 
 Candidate actions with counts:
 {json.dumps(action_counts, indent=2, ensure_ascii=False)}
@@ -102,12 +185,57 @@ Candidate objects with counts:
 """
 
 
+def validate_output(data: dict[str, Any]) -> dict[str, Any]:
+    if not isinstance(data, dict):
+        raise ValueError("Model output must be a JSON object.")
+
+    actions = data.get("actions", {})
+    objects = data.get("objects", {})
+    dropped = data.get("dropped", [])
+
+    if not isinstance(actions, dict):
+        raise ValueError("'actions' must be an object.")
+    if not isinstance(objects, dict):
+        raise ValueError("'objects' must be an object.")
+    if not isinstance(dropped, list):
+        raise ValueError("'dropped' must be a list.")
+
+    if len(actions) > MAX_ACTIONS:
+        raise ValueError(
+            f"Model returned too many actions: {len(actions)} > {MAX_ACTIONS}"
+        )
+    if len(objects) > MAX_OBJECTS:
+        raise ValueError(
+            f"Model returned too many objects: {len(objects)} > {MAX_OBJECTS}"
+        )
+
+    for bucket_name, bucket in [("actions", actions), ("objects", objects)]:
+        for canonical, aliases in bucket.items():
+            if not isinstance(canonical, str) or not canonical.strip():
+                raise ValueError(f"Invalid canonical name in '{bucket_name}'.")
+            if not isinstance(aliases, list):
+                raise ValueError(
+                    f"Aliases for '{canonical}' in '{bucket_name}' must be a list."
+                )
+            for alias in aliases:
+                if not isinstance(alias, str) or not alias.strip():
+                    raise ValueError(
+                        f"Invalid alias under '{canonical}' in '{bucket_name}'."
+                    )
+
+    return {
+        "actions": actions,
+        "objects": objects,
+        "dropped": dropped,
+    }
+
+
 def consolidate_concepts(
     client: OpenAI,
     model: str,
     action_counts: dict[str, int],
     object_counts: dict[str, int],
-) -> dict:
+) -> dict[str, Any]:
     prompt = build_prompt(action_counts, object_counts)
 
     response = client.responses.create(
@@ -117,8 +245,7 @@ def consolidate_concepts(
 
     text = response.output_text.strip()
     data = json.loads(text)
-
-    return data
+    return validate_output(data)
 
 
 def main() -> None:
@@ -128,12 +255,18 @@ def main() -> None:
     raw_action_counts = summary.get("action_counts", {})
     raw_object_counts = summary.get("object_counts", {})
 
-    action_counts = filter_candidates(raw_action_counts, min_count=2)
-    object_counts = filter_candidates(raw_object_counts, min_count=2)
+    action_counts = filter_candidates(raw_action_counts, min_count=MIN_ACTION_COUNT)
+    object_counts = filter_candidates(raw_object_counts, min_count=MIN_OBJECT_COUNT)
+
+    action_counts = drop_junk_candidates(action_counts, kind="action")
+    object_counts = drop_junk_candidates(object_counts, kind="object")
+
+    action_counts = sort_counts_desc(action_counts)
+    object_counts = sort_counts_desc(object_counts)
 
     print(f"Model: {model}")
-    print(f"Candidate actions (count >= 2): {len(action_counts)}")
-    print(f"Candidate objects (count >= 2): {len(object_counts)}")
+    print(f"Candidate actions (count >= {MIN_ACTION_COUNT}): {len(action_counts)}")
+    print(f"Candidate objects (count >= {MIN_OBJECT_COUNT}): {len(object_counts)}")
     print("")
 
     consolidated = consolidate_concepts(
@@ -149,6 +282,9 @@ def main() -> None:
     )
 
     print(f"Wrote: {OUTPUT_PATH}")
+    print(f"Final actions: {len(consolidated['actions'])}")
+    print(f"Final objects: {len(consolidated['objects'])}")
+    print(f"Dropped: {len(consolidated.get('dropped', []))}")
 
 
 if __name__ == "__main__":
