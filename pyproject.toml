@@ -20,6 +20,7 @@ extract_concepts = "nc_markdown_downloader.3_extract_concepts:main"
 summarize_concepts = "nc_markdown_downloader.4_summarize_concepts:main"
 consolidate_concepts = "nc_markdown_downloader.5_consolidate_concepts:main"
 load_docs = "nc_markdown_downloader.6_load_docs:main"
+apply_concepts = "nc_markdown_downloader.7_apply_concepts:main"
 
 [build-system]
 requires = ["poetry-core"]

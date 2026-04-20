@@ -123,3 +123,24 @@ Assembles a structured JSON record for every markdown file, joining it with meta
 - Links are resolved against the manifest by canonicalizing URLs (fragment and query string stripped, trailing slash normalized) and matching `.md` hrefs directly by filename
 - Documents with `isRelevant = false` are excluded from `documents.json` and recorded in `manifest_gaps.json` instead
 - The `usable_for_graph` flag is set to `true` when the manifest status is `success` and the document has not been explicitly excluded by relevance
+
+## 7_apply_concepts.py
+
+Applies the consolidated concept vocabulary to each document record by matching alias patterns against its title, headings, and body, producing enriched documents ready for graph construction.
+
+**Inputs**
+
+- `out/6_load_docs/documents.json` — the document records produced by `6_load_docs.py`
+- `out/5_consolidate_concepts/document_concepts_consolidated.json` — the canonical vocabulary produced by `5_consolidate_concepts.py`
+
+**Outputs**
+
+- `out/7_apply_concepts/documents_with_features.json` — the full document records with four new fields added: `matched_actions`, `matched_objects`, `matched_concepts` (union of both), and per-concept match counts (`action_counts`, `object_counts`)
+- `out/7_apply_concepts/feature_summary.json` — corpus-level counts showing how many documents each action and object matched, plus totals for usable and concept-bearing documents
+
+**Behaviour**
+
+- No model calls; matching is done entirely with pre-compiled word-boundary regexes
+- Feature text is built from the document's title, all heading texts, and up to 3,000 characters of body excerpt — headings are weighted alongside the title rather than lost in the full body
+- Each canonical concept matches if any of its aliases hits; counts accumulate across all aliases, so a concept with many aliases scores higher on frequency-heavy pages
+- All alias patterns are compiled once at startup rather than per document
