@@ -1,6 +1,69 @@
 # nc-markdown-downloader
 
-## 1_download_md.py
+A ten-step pipeline that turns a plain list of URLs into a set of subject-matter communities — the foundation of a knowledge graph that can surface relationships between documents. Starting from raw web pages, it downloads content, filters noise, extracts semantic concepts with an LLM, builds a graph, and clusters documents into labelled groupings.
+
+## Prerequisites
+
+- **Python 3.14+** and **[Poetry](https://python-poetry.org/)**
+- A **[Cloudflare Browser Rendering](https://developers.cloudflare.com/browser-rendering/)** account (used in step 1 to render JavaScript-heavy pages)
+- An **OpenAI API key** (used in steps 2, 3, 5, and 10)
+
+## Getting started
+
+```bash
+# 1. Install dependencies
+poetry install
+
+# 2. Create your input file — one URL per line, blank lines and # comments ignored
+cp urls.example.txt urls.txt   # or create urls.txt from scratch
+
+# 3. Set up your environment variables
+cp .env.example .env           # then fill in the values below
+```
+
+Your `.env` file needs at minimum:
+
+```
+CLOUDFLARE_API_TOKEN=...
+CLOUDFLARE_ACCOUNT_ID=...
+OPENAI_API_KEY=...
+```
+
+## Running the pipeline
+
+Each step reads from the previous step's output. Run the scripts in order using the Poetry-registered commands:
+
+```bash
+poetry run download_md
+poetry run classify_relevance
+poetry run extract_concepts
+poetry run summarize_concepts
+poetry run consolidate_concepts
+poetry run load_docs
+poetry run apply_concepts
+poetry run build_graph
+poetry run cluster_graph
+poetry run label_communities
+```
+
+All output lands in `out/` (git-ignored). Every script is safe to re-run — it skips work that is already done and overwrites only what it needs to.
+
+## Pipeline overview
+
+1. **download_md** — Fetches each URL as markdown via the Cloudflare Browser Rendering API and records the result in a manifest CSV.
+2. **classify_relevance** — Uses an AI model to decide whether each downloaded page contains meaningful content worth keeping.
+3. **extract_concepts** — Uses an AI model to pull a small set of _actions_ (user tasks) and _objects_ (service nouns) from each relevant page.
+4. **summarize_concepts** — Aggregates the per-file concepts into a corpus-wide frequency table (no model calls).
+5. **consolidate_concepts** — Uses an AI model to merge near-duplicate terms into a canonical vocabulary, with aliases tracked.
+6. **load_docs** — Assembles structured JSON records for every document, joining download metadata, relevance flags, headings, and resolved internal links (no model calls).
+7. **apply_concepts** — Matches the canonical vocabulary against each document using regex, tagging every document with its matched actions and objects (no model calls).
+8. **build_graph** — Constructs a NetworkX graph linking documents to their headings, concepts, and internal link targets, and exports it as GraphML (no model calls).
+9. **cluster_graph** — Projects documents into a similarity graph, runs Louvain community detection, and writes communities, a Markdown report, and a GraphML projection (no model calls).
+10. **label_communities** — Uses an AI model to assign a human-readable label, summary, and confidence level to each community.
+
+## Pipeline detailed overview
+
+### 1_download_md.py
 
 Downloads a list of URLs as markdown using the [Cloudflare Browser Rendering API](https://developers.cloudflare.com/browser-rendering/) and records the results in a manifest CSV.
 
@@ -21,7 +84,7 @@ Downloads a list of URLs as markdown using the [Cloudflare Browser Rendering API
 - Flags downloaded pages that contain known browser-gate fallback markers as `success_with_junk`
 - Stops early if too many consecutive 429 rate-limit responses are received
 
-## 2_classify_relevance.py
+### 2_classify_relevance.py
 
 Reads the downloaded markdown files and uses an OpenAI model to decide whether each page contains meaningful content worth keeping for later processing.
 
@@ -42,7 +105,7 @@ Reads the downloaded markdown files and uses an OpenAI model to decide whether e
 - Truncates each page to 18,000 characters before sending to the model to stay within context limits
 - The model is instructed to lean toward `True` when uncertain, so only clear junk (browser gates, blocked pages, empty content) is excluded
 
-## 3_extract_concepts.py
+### 3_extract_concepts.py
 
 Reads each relevant markdown file and uses an OpenAI model to extract a small, conservative set of **actions** and **objects** that describe what the page is mainly for.
 
@@ -63,7 +126,7 @@ Reads each relevant markdown file and uses an OpenAI model to extract a small, c
 - Truncates each page to 18,000 characters before sending to the model
 - The model is prompted to be conservative: at most 3 actions and 5 objects per page, deduplicated and lowercased, favouring specific user-task language over generic or procedural terms
 
-## 4_summarize_concepts.py
+### 4_summarize_concepts.py
 
 Aggregates the per-file concepts extracted in the previous step into a single frequency summary, showing how often each action and object appears across all documents.
 
@@ -80,7 +143,7 @@ Aggregates the per-file concepts extracted in the previous step into a single fr
 - No model calls; this is a pure aggregation step with no external dependencies
 - Sorting by frequency descending makes the most cross-cutting concepts immediately visible at the top of each list
 
-## 5_consolidate_concepts.py
+### 5_consolidate_concepts.py
 
 Takes the raw frequency summary and uses an OpenAI model to produce a canonical vocabulary: a compact set of actions and objects where near-duplicates are merged, each with a list of the aliases it absorbed.
 
@@ -102,7 +165,7 @@ Takes the raw frequency summary and uses an OpenAI model to produce a canonical 
 - The model is called once with the surviving candidates and their counts, instructed to merge near-duplicates without over-compressing semantically distinct concepts
 - The model's response is validated against the expected shape and hard count limits before being written to disk
 
-## 6_load_docs.py
+### 6_load_docs.py
 
 Assembles a structured JSON record for every markdown file, joining it with metadata from the download manifest and the relevance manifest, and resolving cross-document links.
 
@@ -124,7 +187,7 @@ Assembles a structured JSON record for every markdown file, joining it with meta
 - Documents with `isRelevant = false` are excluded from `documents.json` and recorded in `manifest_gaps.json` instead
 - The `usable_for_graph` flag is set to `true` when the manifest status is `success` and the document has not been explicitly excluded by relevance
 
-## 7_apply_concepts.py
+### 7_apply_concepts.py
 
 Applies the consolidated concept vocabulary to each document record by matching alias patterns against its title, headings, and body, producing enriched documents ready for graph construction.
 
@@ -145,7 +208,28 @@ Applies the consolidated concept vocabulary to each document record by matching 
 - Each canonical concept matches if any of its aliases hits; counts accumulate across all aliases, so a concept with many aliases scores higher on frequency-heavy pages
 - All alias patterns are compiled once at startup rather than per document
 
-## 9_cluster_graph.py
+### 8_build_graph.py
+
+Constructs a NetworkX graph from the enriched documents and writes it as a GraphML file, connecting documents to their headings, matched concepts, and internal link targets.
+
+**Inputs**
+
+- `out/7_apply_concepts/documents_with_features.json` — the enriched document records produced by `7_apply_concepts.py`
+
+**Outputs**
+
+- `out/8_build_graph/service_graph.graphml` — the graph in GraphML format, readable by tools such as Gephi, NetworkX, and graph databases
+- `out/8_build_graph/graph_summary.json` — counts of nodes and edges by type, plus the number of documents excluded at each filtering stage
+
+**Behaviour**
+
+- No model calls; this is a pure graph construction step
+- Three node types are created: `document` (one per usable page), `concept` (shared across all documents that matched it), and `heading` (also shared — identical headings from different pages collapse onto a single node)
+- Three edge types connect them: `HAS_HEADING`, `HAS_CONCEPT`, and `LINKS_TO`
+- Documents flagged as structural noise (attachment downloads, 404 pages, security verification screens) are excluded before graph construction, even if they passed the earlier relevance filter
+- Generic actions such as `contact` and `request` are suppressed unless the document's title or top headings confirm that action is the page's primary purpose, reducing spurious edges from pages that merely mention the term in passing
+
+### 9_cluster_graph.py
 
 Projects the document set into a document-to-document similarity graph, runs Louvain community detection to find natural groupings, and writes the results as a structured JSON file, a human-readable Markdown report, and a GraphML file of the projection.
 
@@ -168,7 +252,7 @@ Projects the document set into a document-to-document similarity graph, runs Lou
 - Community detection uses the Louvain algorithm with a fixed seed for reproducibility, and communities are sorted largest-first
 - Each community receives a suggested label derived from its most common objects, then actions, then headings
 
-## 10_label_communities.py
+### 10_label_communities.py
 
 Uses an OpenAI model to assign a human-readable label, a one-sentence summary, a meaningfulness flag, and a confidence level to each community produced by the previous step.
 
@@ -187,24 +271,3 @@ Uses an OpenAI model to assign a human-readable label, a one-sentence summary, a
 - The output file is written after every successful labelling call, so a partial run is not lost
 - The model receives the rule-based label from the previous step alongside the top objects, actions, headings, and documents, and may refine it or replace it entirely
 - Communities that appear noisy or are mostly site infrastructure can be flagged as `is_meaningful: false`, allowing downstream steps to filter them out
-
-## 8_build_graph.py
-
-Constructs a NetworkX graph from the enriched documents and writes it as a GraphML file, connecting documents to their headings, matched concepts, and internal link targets.
-
-**Inputs**
-
-- `out/7_apply_concepts/documents_with_features.json` — the enriched document records produced by `7_apply_concepts.py`
-
-**Outputs**
-
-- `out/8_build_graph/service_graph.graphml` — the graph in GraphML format, readable by tools such as Gephi, NetworkX, and graph databases
-- `out/8_build_graph/graph_summary.json` — counts of nodes and edges by type, plus the number of documents excluded at each filtering stage
-
-**Behaviour**
-
-- No model calls; this is a pure graph construction step
-- Three node types are created: `document` (one per usable page), `concept` (shared across all documents that matched it), and `heading` (also shared — identical headings from different pages collapse onto a single node)
-- Three edge types connect them: `HAS_HEADING`, `HAS_CONCEPT`, and `LINKS_TO`
-- Documents flagged as structural noise (attachment downloads, 404 pages, security verification screens) are excluded before graph construction, even if they passed the earlier relevance filter
-- Generic actions such as `contact` and `request` are suppressed unless the document's title or top headings confirm that action is the page's primary purpose, reducing spurious edges from pages that merely mention the term in passing
