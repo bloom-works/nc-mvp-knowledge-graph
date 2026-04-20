@@ -5,14 +5,17 @@
 Downloads a list of URLs as markdown using the [Cloudflare Browser Rendering API](https://developers.cloudflare.com/browser-rendering/) and records the results in a manifest CSV.
 
 **Inputs**
+
 - `urls.txt` — one URL per line; blank lines and `#` comments are ignored
 - `.env` — must contain `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`; optional variables control concurrency, timeouts, and retry behaviour
 
 **Outputs**
+
 - `out/md/<filename>.md` — one markdown file per URL, named by flattening the URL's host and path into a filesystem-safe string
 - `out/1_manifest/manifest.csv` — a running log of every attempted URL with its timestamp, derived filename, status (`success`, `success_with_junk`, `failed_http_*`, `failed`), extracted page title, and any error message
 
 **Behaviour**
+
 - Skips URLs whose output file already exists, so the script is safe to re-run incrementally
 - Applies per-host overrides (extended timeouts, custom user-agent strings) for sites known to be slow or bot-aware
 - Flags downloaded pages that contain known browser-gate fallback markers as `success_with_junk`
@@ -23,14 +26,17 @@ Downloads a list of URLs as markdown using the [Cloudflare Browser Rendering API
 Reads the downloaded markdown files and uses an OpenAI model to decide whether each page contains meaningful content worth keeping for later processing.
 
 **Inputs**
+
 - `out/1_manifest/manifest.csv` — the manifest produced by `1_download_md.py`
 - `out/md/` — the downloaded markdown files
 - `.env` — must contain `OPENAI_API_KEY`; `OPENAI_MODEL` is optional (defaults to `gpt-5.4-nano`)
 
 **Outputs**
+
 - `out/2_manifest_relevant/manifestRelevant.csv` — one row per file with columns `url`, `filename`, and `isRelevant` (`True`/`False`)
 
 **Behaviour**
+
 - Skips files that already have a row in the output CSV, so the script is safe to re-run incrementally
 - Marks empty files as `False` immediately without calling the model
 - Truncates each page to 18,000 characters before sending to the model to stay within context limits
@@ -41,14 +47,17 @@ Reads the downloaded markdown files and uses an OpenAI model to decide whether e
 Reads each relevant markdown file and uses an OpenAI model to extract a small, conservative set of **actions** and **objects** that describe what the page is mainly for.
 
 **Inputs**
+
 - `out/2_manifest_relevant/manifestRelevant.csv` — the relevance manifest produced by `2_classify_relevance.py`
 - `out/md/` — the downloaded markdown files
 - `.env` — must contain `OPENAI_API_KEY`; `OPENAI_MODEL` is optional
 
 **Outputs**
+
 - `out/3_extract_concepts/document_concepts.json` — a JSON object keyed by filename, each entry containing the source `url`, a list of `actions` (short user-task phrases, e.g. `"renew license"`), and a list of `objects` (service noun phrases, e.g. `"driver license"`)
 
 **Behaviour**
+
 - Skips files already present in the output JSON, so the script is safe to re-run incrementally
 - The JSON file is written after every successful extraction, so a partial run is not lost
 - Truncates each page to 18,000 characters before sending to the model
@@ -59,12 +68,15 @@ Reads each relevant markdown file and uses an OpenAI model to extract a small, c
 Aggregates the per-file concepts extracted in the previous step into a single frequency summary, showing how often each action and object appears across all documents.
 
 **Inputs**
+
 - `out/3_extract_concepts/document_concepts.json` — the concepts JSON produced by `3_extract_concepts.py`
 
 **Outputs**
+
 - `out/4_summarize_concepts/document_concepts_summary.json` — a JSON object containing `total_files` (document count) and two frequency maps, `action_counts` and `object_counts`, each sorted by descending frequency then alphabetically
 
 **Behaviour**
+
 - No model calls; this is a pure aggregation step with no external dependencies
 - Sorting by frequency descending makes the most cross-cutting concepts immediately visible at the top of each list
 
@@ -73,16 +85,41 @@ Aggregates the per-file concepts extracted in the previous step into a single fr
 Takes the raw frequency summary and uses an OpenAI model to produce a canonical vocabulary: a compact set of actions and objects where near-duplicates are merged, each with a list of the aliases it absorbed.
 
 **Inputs**
+
 - `out/4_summarize_concepts/document_concepts_summary.json` — the frequency summary produced by `4_summarize_concepts.py`
 - `.env` — must contain `OPENAI_API_KEY` (model is hardcoded to `gpt-5.4-mini` for this higher-reasoning step)
 
 **Outputs**
+
 - `out/5_consolidate_concepts/document_concepts_consolidated.json` — a JSON object with three keys:
   - `actions` — canonical action names mapped to a list of absorbed aliases (max 14)
   - `objects` — canonical object names mapped to a list of absorbed aliases (max 24)
   - `dropped` — candidates the model rejected as not worth keeping
 
 **Behaviour**
+
 - Before calling the model, candidates are pre-filtered in code: terms appearing fewer than 2 times across all documents are dropped, as are known junk substrings (UI chrome, social media handles, banner/alert language), overly long phrases (> 5 words), and a small stopword list
 - The model is called once with the surviving candidates and their counts, instructed to merge near-duplicates without over-compressing semantically distinct concepts
 - The model's response is validated against the expected shape and hard count limits before being written to disk
+
+## 6_load_docs.py
+
+Assembles a structured JSON record for every markdown file, joining it with metadata from the download manifest and the relevance manifest, and resolving cross-document links.
+
+**Inputs**
+
+- `out/md/` — the downloaded markdown files
+- `out/1_manifest/manifest.csv` — download status, URL, and title metadata
+- `out/2_manifest_relevant/manifestRelevant.csv` — relevance classifications (optional; documents default to included if absent)
+
+**Outputs**
+
+- `out/6_load_docs/documents.json` — one record per usable document, containing: filename, URL, title, headings, resolved internal links, external link count, word/char counts, a 1,000-character body excerpt, relevance flag, and a `usable_for_graph` boolean
+- `out/6_load_docs/manifest_gaps.json` — anomalies found during loading: documents excluded by the relevance manifest, manifest rows with no corresponding file on disk, and filename/URL conflicts within the manifest
+
+**Behaviour**
+
+- No model calls; this is a pure data-loading and enrichment step
+- Links are resolved against the manifest by canonicalizing URLs (fragment and query string stripped, trailing slash normalized) and matching `.md` hrefs directly by filename
+- Documents with `isRelevant = false` are excluded from `documents.json` and recorded in `manifest_gaps.json` instead
+- The `usable_for_graph` flag is set to `true` when the manifest status is `success` and the document has not been explicitly excluded by relevance
