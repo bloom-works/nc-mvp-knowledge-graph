@@ -168,6 +168,26 @@ Projects the document set into a document-to-document similarity graph, runs Lou
 - Community detection uses the Louvain algorithm with a fixed seed for reproducibility, and communities are sorted largest-first
 - Each community receives a suggested label derived from its most common objects, then actions, then headings
 
+## 10_label_communities.py
+
+Uses an OpenAI model to assign a human-readable label, a one-sentence summary, a meaningfulness flag, and a confidence level to each community produced by the previous step.
+
+**Inputs**
+
+- `out/9_cluster_graph/communities.json` — the community data produced by `9_cluster_graph.py`
+- `.env` — must contain `OPENAI_API_KEY` (model is hardcoded to `gpt-5.4-mini`)
+
+**Outputs**
+
+- `out/10_label_communities/community_labels.json` — a list of label objects, one per community, each containing: `community_id`, `size`, `rule_based_label` (the algorithmically derived label from the previous step), `label` (model-assigned), `summary`, `is_meaningful`, and `confidence` (`"high"`, `"medium"`, or `"low"`)
+
+**Behaviour**
+
+- Skips communities with fewer than 2 documents and communities that already have a label in the output file, so the script is safe to re-run incrementally
+- The output file is written after every successful labelling call, so a partial run is not lost
+- The model receives the rule-based label from the previous step alongside the top objects, actions, headings, and documents, and may refine it or replace it entirely
+- Communities that appear noisy or are mostly site infrastructure can be flagged as `is_meaningful: false`, allowing downstream steps to filter them out
+
 ## 8_build_graph.py
 
 Constructs a NetworkX graph from the enriched documents and writes it as a GraphML file, connecting documents to their headings, matched concepts, and internal link targets.

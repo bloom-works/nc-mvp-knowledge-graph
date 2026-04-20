@@ -24,6 +24,7 @@ load_docs = "nc_markdown_downloader.6_load_docs:main"
 apply_concepts = "nc_markdown_downloader.7_apply_concepts:main"
 build_graph = "nc_markdown_downloader.8_build_graph:main"
 cluster_graph = "nc_markdown_downloader.9_cluster_graph:main"
+label_communities = "nc_markdown_downloader.10_label_communities:main"
 
 [build-system]
 requires = ["poetry-core"]
