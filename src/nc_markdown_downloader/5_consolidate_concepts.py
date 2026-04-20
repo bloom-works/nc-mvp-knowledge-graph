@@ -9,14 +9,14 @@ from dotenv import load_dotenv
 from openai import OpenAI
 
 OUT_DIR = Path("out")
-SUMMARY_PATH = OUT_DIR / "document_concepts_summary.json"
-OUTPUT_PATH = OUT_DIR / "document_concepts_consolidated.json"
+SUMMARY_PATH = OUT_DIR / "4_summarize_concepts" / "document_concepts_summary.json"
+OUTPUT_PATH = OUT_DIR / "5_consolidate_concepts" / "document_concepts_consolidated.json"
 
 MIN_ACTION_COUNT = 2
-MIN_OBJECT_COUNT = 3
+MIN_OBJECT_COUNT = 2  # was 3
 MAX_ACTIONS = 14
 MAX_OBJECTS = 24
-MAX_WORDS_PER_CANDIDATE = 4
+MAX_WORDS_PER_CANDIDATE = 5  # was 4
 
 JUNK_SUBSTRINGS = [
     "privacy policy",
@@ -70,6 +70,7 @@ GENERIC_OBJECT_STOPWORDS = {
 
 
 def load_summary(path: Path) -> dict[str, Any]:
+    """Load and return the concepts summary JSON produced by the previous step."""
     if not path.exists():
         raise FileNotFoundError(f"Missing file: {path}")
 
@@ -78,6 +79,7 @@ def load_summary(path: Path) -> dict[str, Any]:
 
 
 def get_client_and_model() -> tuple[OpenAI, str]:
+    """Load the OpenAI API key from environment variables and return a client configured to use the consolidation model."""
     load_dotenv()
 
     api_key = os.getenv("OPENAI_API_KEY", "").strip()
@@ -90,14 +92,17 @@ def get_client_and_model() -> tuple[OpenAI, str]:
 
 
 def normalize_term(term: str) -> str:
+    """Lowercase, strip, and collapse internal whitespace in a term for consistent comparison."""
     return " ".join(term.casefold().strip().split())
 
 
 def filter_candidates(counts: dict[str, int], min_count: int) -> dict[str, int]:
+    """Return only the terms that appear at least `min_count` times across all documents."""
     return {term: count for term, count in counts.items() if count >= min_count}
 
 
 def is_junk_candidate(term: str, kind: str) -> bool:
+    """Return True if a term should be excluded before sending to the model — covers UI chrome, banner language, overly long phrases, and known stopwords."""
     normalized = normalize_term(term)
 
     if not normalized:
@@ -123,6 +128,7 @@ def is_junk_candidate(term: str, kind: str) -> bool:
 
 
 def drop_junk_candidates(counts: dict[str, int], kind: str) -> dict[str, int]:
+    """Remove all junk terms from a counts dict, returning only the clean candidates."""
     cleaned: dict[str, int] = {}
 
     for term, count in counts.items():
@@ -134,10 +140,12 @@ def drop_junk_candidates(counts: dict[str, int], kind: str) -> dict[str, int]:
 
 
 def sort_counts_desc(counts: dict[str, int]) -> dict[str, int]:
+    """Sort a counts dict by descending frequency, breaking ties alphabetically."""
     return dict(sorted(counts.items(), key=lambda item: (-item[1], item[0].casefold())))
 
 
 def build_prompt(action_counts: dict[str, int], object_counts: dict[str, int]) -> str:
+    """Build the consolidation prompt, embedding the candidate action and object counts as JSON for the model to reason over."""
     return f"""
 You are consolidating extracted service concepts into a compact, useful vocabulary for a government-services graph.
 
@@ -200,6 +208,7 @@ Candidate objects with counts:
 
 
 def validate_output(data: dict[str, Any]) -> dict[str, Any]:
+    """Assert that the model's response matches the expected shape and hard constraints, raising ValueError if not."""
     if not isinstance(data, dict):
         raise ValueError("Model output must be a JSON object.")
 
@@ -250,6 +259,7 @@ def consolidate_concepts(
     action_counts: dict[str, int],
     object_counts: dict[str, int],
 ) -> dict[str, Any]:
+    """Send the candidate concepts to the model and return a validated consolidation mapping canonical names to their aliases."""
     prompt = build_prompt(action_counts, object_counts)
 
     response = client.responses.create(
@@ -263,6 +273,7 @@ def consolidate_concepts(
 
 
 def main() -> None:
+    """Filter and clean the frequency summary, call the model once to consolidate candidates into a canonical vocabulary, and write the result to disk."""
     summary = load_summary(SUMMARY_PATH)
     client, model = get_client_and_model()
 

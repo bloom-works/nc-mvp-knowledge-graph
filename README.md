@@ -67,3 +67,22 @@ Aggregates the per-file concepts extracted in the previous step into a single fr
 **Behaviour**
 - No model calls; this is a pure aggregation step with no external dependencies
 - Sorting by frequency descending makes the most cross-cutting concepts immediately visible at the top of each list
+
+## 5_consolidate_concepts.py
+
+Takes the raw frequency summary and uses an OpenAI model to produce a canonical vocabulary: a compact set of actions and objects where near-duplicates are merged, each with a list of the aliases it absorbed.
+
+**Inputs**
+- `out/4_summarize_concepts/document_concepts_summary.json` — the frequency summary produced by `4_summarize_concepts.py`
+- `.env` — must contain `OPENAI_API_KEY` (model is hardcoded to `gpt-5.4-mini` for this higher-reasoning step)
+
+**Outputs**
+- `out/5_consolidate_concepts/document_concepts_consolidated.json` — a JSON object with three keys:
+  - `actions` — canonical action names mapped to a list of absorbed aliases (max 14)
+  - `objects` — canonical object names mapped to a list of absorbed aliases (max 24)
+  - `dropped` — candidates the model rejected as not worth keeping
+
+**Behaviour**
+- Before calling the model, candidates are pre-filtered in code: terms appearing fewer than 2 times across all documents are dropped, as are known junk substrings (UI chrome, social media handles, banner/alert language), overly long phrases (> 5 words), and a small stopword list
+- The model is called once with the surviving candidates and their counts, instructed to merge near-duplicates without over-compressing semantically distinct concepts
+- The model's response is validated against the expected shape and hard count limits before being written to disk
