@@ -4,11 +4,12 @@ import json
 from pathlib import Path
 
 OUT_DIR = Path("out")
-CONCEPTS_PATH = OUT_DIR / "document_concepts.json"
-SUMMARY_PATH = OUT_DIR / "document_concepts_summary.json"
+CONCEPTS_PATH = OUT_DIR / "3_extract_concepts" / "document_concepts.json"
+SUMMARY_PATH = OUT_DIR / "4_summarize_concepts" / "document_concepts_summary.json"
 
 
 def main() -> None:
+    """Aggregate the per-file actions and objects from the concepts JSON into frequency-sorted counts and write the summary to a new JSON file."""
     if not CONCEPTS_PATH.exists():
         raise FileNotFoundError(f"Missing file: {CONCEPTS_PATH}")
 

@@ -53,3 +53,17 @@ Reads each relevant markdown file and uses an OpenAI model to extract a small, c
 - The JSON file is written after every successful extraction, so a partial run is not lost
 - Truncates each page to 18,000 characters before sending to the model
 - The model is prompted to be conservative: at most 3 actions and 5 objects per page, deduplicated and lowercased, favouring specific user-task language over generic or procedural terms
+
+## 4_summarize_concepts.py
+
+Aggregates the per-file concepts extracted in the previous step into a single frequency summary, showing how often each action and object appears across all documents.
+
+**Inputs**
+- `out/3_extract_concepts/document_concepts.json` — the concepts JSON produced by `3_extract_concepts.py`
+
+**Outputs**
+- `out/4_summarize_concepts/document_concepts_summary.json` — a JSON object containing `total_files` (document count) and two frequency maps, `action_counts` and `object_counts`, each sorted by descending frequency then alphabetically
+
+**Behaviour**
+- No model calls; this is a pure aggregation step with no external dependencies
+- Sorting by frequency descending makes the most cross-cutting concepts immediately visible at the top of each list
