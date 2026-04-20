@@ -30,7 +30,7 @@ def read_csv_rows(path: Path) -> list[dict[str, str]]:
 
 def ensure_output_exists() -> None:
     """Create the relevance output CSV with its header row if it does not already exist."""
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
 
     if OUTPUT_PATH.exists():
         return

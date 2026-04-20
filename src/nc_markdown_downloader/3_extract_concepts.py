@@ -38,6 +38,7 @@ def load_existing_concepts() -> dict[str, dict]:
 
 def save_concepts(data: dict[str, dict]) -> None:
     """Serialise the full concepts dict to the JSON output file, overwriting any previous version."""
+    CONCEPTS_PATH.parent.mkdir(parents=True, exist_ok=True)
     CONCEPTS_PATH.write_text(
         json.dumps(data, indent=2, ensure_ascii=False),
         encoding="utf-8",

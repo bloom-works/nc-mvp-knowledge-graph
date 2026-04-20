@@ -36,6 +36,7 @@ def main() -> None:
         ),
     }
 
+    SUMMARY_PATH.parent.mkdir(parents=True, exist_ok=True)
     SUMMARY_PATH.write_text(
         json.dumps(summary, indent=2, ensure_ascii=False),
         encoding="utf-8",

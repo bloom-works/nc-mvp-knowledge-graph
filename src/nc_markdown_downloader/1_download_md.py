@@ -190,6 +190,8 @@ def classify_markdown(markdown_text: str) -> str:
 def ensure_manifest_exists() -> None:
     """Create the manifest CSV with its header row if it does not already exist."""
     BASE_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    MD_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    MANIFEST_PATH.parent.mkdir(parents=True, exist_ok=True)
 
     if MANIFEST_PATH.exists():
         return
