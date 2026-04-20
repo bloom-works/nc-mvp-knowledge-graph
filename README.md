@@ -35,3 +35,21 @@ Reads the downloaded markdown files and uses an OpenAI model to decide whether e
 - Marks empty files as `False` immediately without calling the model
 - Truncates each page to 18,000 characters before sending to the model to stay within context limits
 - The model is instructed to lean toward `True` when uncertain, so only clear junk (browser gates, blocked pages, empty content) is excluded
+
+## 3_extract_concepts.py
+
+Reads each relevant markdown file and uses an OpenAI model to extract a small, conservative set of **actions** and **objects** that describe what the page is mainly for.
+
+**Inputs**
+- `out/2_manifest_relevant/manifestRelevant.csv` — the relevance manifest produced by `2_classify_relevance.py`
+- `out/md/` — the downloaded markdown files
+- `.env` — must contain `OPENAI_API_KEY`; `OPENAI_MODEL` is optional
+
+**Outputs**
+- `out/3_extract_concepts/document_concepts.json` — a JSON object keyed by filename, each entry containing the source `url`, a list of `actions` (short user-task phrases, e.g. `"renew license"`), and a list of `objects` (service noun phrases, e.g. `"driver license"`)
+
+**Behaviour**
+- Skips files already present in the output JSON, so the script is safe to re-run incrementally
+- The JSON file is written after every successful extraction, so a partial run is not lost
+- Truncates each page to 18,000 characters before sending to the model
+- The model is prompted to be conservative: at most 3 actions and 5 objects per page, deduplicated and lowercased, favouring specific user-task language over generic or procedural terms

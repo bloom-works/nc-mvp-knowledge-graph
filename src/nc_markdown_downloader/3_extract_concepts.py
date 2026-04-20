@@ -9,15 +9,17 @@ from dotenv import load_dotenv
 from openai import OpenAI
 
 OUT_DIR = Path("out")
-RELEVANT_PATH = OUT_DIR / "manifestRelevant.csv"
-CONCEPTS_PATH = OUT_DIR / "document_concepts.json"
+MD_PATH = OUT_DIR / "md"
+RELEVANT_MANIFEST_PATH = OUT_DIR / "2_manifest_relevant" / "manifestRelevant.csv"
+CONCEPTS_PATH = OUT_DIR / "3_extract_concepts" / "document_concepts.json"
 
 
 def load_relevant_rows() -> list[dict[str, str]]:
-    if not RELEVANT_PATH.exists():
-        raise FileNotFoundError(f"Missing file: {RELEVANT_PATH}")
+    """Read the relevance manifest and return only the rows marked `isRelevant = true`."""
+    if not RELEVANT_MANIFEST_PATH.exists():
+        raise FileNotFoundError(f"Missing file: {RELEVANT_MANIFEST_PATH}")
 
-    with RELEVANT_PATH.open("r", encoding="utf-8", newline="") as f:
+    with RELEVANT_MANIFEST_PATH.open("r", encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f))
 
     return [
@@ -26,6 +28,7 @@ def load_relevant_rows() -> list[dict[str, str]]:
 
 
 def load_existing_concepts() -> dict[str, dict]:
+    """Load the concepts JSON file from a previous run, returning an empty dict if it does not exist."""
     if not CONCEPTS_PATH.exists():
         return {}
 
@@ -34,6 +37,7 @@ def load_existing_concepts() -> dict[str, dict]:
 
 
 def save_concepts(data: dict[str, dict]) -> None:
+    """Serialise the full concepts dict to the JSON output file, overwriting any previous version."""
     CONCEPTS_PATH.write_text(
         json.dumps(data, indent=2, ensure_ascii=False),
         encoding="utf-8",
@@ -41,6 +45,7 @@ def save_concepts(data: dict[str, dict]) -> None:
 
 
 def get_client_and_model() -> tuple[OpenAI, str]:
+    """Load the OpenAI API key and model name from environment variables and return an initialised client."""
     load_dotenv()
 
     api_key = os.getenv("OPENAI_API_KEY", "").strip()
@@ -53,6 +58,7 @@ def get_client_and_model() -> tuple[OpenAI, str]:
 
 
 def extract_concepts(client: OpenAI, model: str, markdown_text: str) -> dict:
+    """Ask the OpenAI model to extract a small, conservative set of actions and objects from a markdown page, returning them deduplicated and lowercased."""
     truncated = markdown_text[:18000]
 
     prompt = f"""
@@ -124,6 +130,7 @@ Markdown:
 
 
 def main() -> None:
+    """Extract concepts from every relevant markdown file not yet processed and save results incrementally to the concepts JSON."""
     rows = load_relevant_rows()
     concepts_by_file = load_existing_concepts()
     client, model = get_client_and_model()
@@ -148,7 +155,7 @@ def main() -> None:
             skipped += 1
             continue
 
-        file_path = OUT_DIR / filename
+        file_path = MD_PATH / filename
         if not file_path.exists():
             print(f"[missing] {filename}")
             continue
