@@ -14,9 +14,9 @@ CONSOLIDATED_CONCEPTS_PATH = (
     OUT_DIR / "5_consolidate_concepts" / "document_concepts_consolidated.json"
 )
 
-EXTRACT_FEATURES_DIR = OUT_DIR / "7_apply_concepts"
-OUTPUT_DOCUMENTS_PATH = EXTRACT_FEATURES_DIR / "documents_with_features.json"
-SUMMARY_OUTPUT_PATH = EXTRACT_FEATURES_DIR / "feature_summary.json"
+EXTRACT_CONCEPTS_DIR = OUT_DIR / "7_apply_concepts"
+OUTPUT_DOCUMENTS_PATH = EXTRACT_CONCEPTS_DIR / "documents_with_concepts.json"
+SUMMARY_OUTPUT_PATH = EXTRACT_CONCEPTS_DIR / "concepts_summary.json"
 
 BODY_CHARS = 3000
 
@@ -151,7 +151,7 @@ def enrich_document(
     action_patterns: dict[str, list[re.Pattern]],
     object_patterns: dict[str, list[re.Pattern]],
 ) -> dict:
-    """Add concept match and count fields to a document record, returning a new dict with the original fields plus the enriched features."""
+    """Add concept match and count fields to a document record, returning a new dict with the original fields plus the enriched concepts."""
     feature_text = build_feature_text(doc, body_chars=body_chars)
 
     matched_actions = match_concepts(feature_text, action_patterns)
@@ -219,7 +219,7 @@ def validate_inputs() -> None:
 
 
 def main() -> None:
-    """Enrich all documents with concept match features and write the enriched records and a corpus-level summary to disk."""
+    """Enrich all documents with concept match concepts and write the enriched records and a corpus-level summary to disk."""
     validate_inputs()
 
     docs = load_documents(INPUT_DOCUMENTS_PATH)
@@ -239,7 +239,7 @@ def main() -> None:
     ]
     summary = summarize_documents(enriched_docs)
 
-    EXTRACT_FEATURES_DIR.mkdir(parents=True, exist_ok=True)
+    EXTRACT_CONCEPTS_DIR.mkdir(parents=True, exist_ok=True)
 
     OUTPUT_DOCUMENTS_PATH.write_text(
         json.dumps(enriched_docs, indent=2, ensure_ascii=False),

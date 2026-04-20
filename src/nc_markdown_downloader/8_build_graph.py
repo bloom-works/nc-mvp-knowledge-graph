@@ -6,7 +6,7 @@ from pathlib import Path
 import networkx as nx
 
 OUT_DIR = Path("out")
-INPUT_PATH = OUT_DIR / "7_apply_concepts" / "documents_with_features.json"
+INPUT_PATH = OUT_DIR / "7_apply_concepts" / "documents_with_concepts.json"
 OUTPUT_DIR = OUT_DIR / "8_build_graph"
 GRAPH_OUTPUT_PATH = OUTPUT_DIR / "service_graph.graphml"
 SUMMARY_OUTPUT_PATH = OUTPUT_DIR / "graph_summary.json"

@@ -145,6 +145,29 @@ Applies the consolidated concept vocabulary to each document record by matching 
 - Each canonical concept matches if any of its aliases hits; counts accumulate across all aliases, so a concept with many aliases scores higher on frequency-heavy pages
 - All alias patterns are compiled once at startup rather than per document
 
+## 9_cluster_graph.py
+
+Projects the document set into a document-to-document similarity graph, runs Louvain community detection to find natural groupings, and writes the results as a structured JSON file, a human-readable Markdown report, and a GraphML file of the projection.
+
+**Inputs**
+
+- `out/7_apply_concepts/documents_with_concepts.json` — the enriched document records produced by `7_apply_concepts.py`
+
+**Outputs**
+
+- `out/9_cluster_graph/communities.json` — full community data including member documents, top objects/actions/headings, strongest internal edges, and a suggested label per community; also includes object frequency data, hub pages removed, and high-frequency objects skipped
+- `out/9_cluster_graph/community_report.md` — a human-readable Markdown summary of each community (filtered to minimum size 2), listing top documents, concepts, headings, and strongest connections
+- `out/9_cluster_graph/document_projection.graphml` — the pruned document-to-document projection graph in GraphML format
+- `out/9_cluster_graph/hub_pages.json` — the list of hub page nodes removed before clustering
+
+**Behaviour**
+
+- No model calls; clustering is entirely algorithmic
+- A document-to-document projection is built first: two documents share an edge if they link to each other or share matched objects; shared-object edges are weighted by rarity (objects appearing in fewer documents produce stronger connections), and objects appearing in more than 100 documents are skipped entirely to avoid over-connecting everything
+- Pages with generic hub titles (e.g. `"home"`, `"services"`, `"living"`) are removed before clustering because their high connectivity would pull unrelated documents into the same community
+- Community detection uses the Louvain algorithm with a fixed seed for reproducibility, and communities are sorted largest-first
+- Each community receives a suggested label derived from its most common objects, then actions, then headings
+
 ## 8_build_graph.py
 
 Constructs a NetworkX graph from the enriched documents and writes it as a GraphML file, connecting documents to their headings, matched concepts, and internal link targets.
