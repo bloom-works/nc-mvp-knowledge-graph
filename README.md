@@ -1,4 +1,4 @@
-# nc-markdown-downloader
+# nc-mvp-knowledge-graph
 
 A ten-step pipeline that turns a plain list of URLs into a set of subject-matter communities — the foundation of a knowledge graph that can surface relationships between documents. Starting from raw web pages, it downloads content, filters noise, extracts semantic concepts with an LLM, builds a graph, and clusters documents into labelled groupings.
 

@@ -1,10 +1,10 @@
 [tool.poetry]
-name = "nc-markdown-downloader"
+name = "nc-mvp-knowledge-graph"
 version = "0.1.0"
 description = "Download markdown for URLs using the Cloudflare Browser Run markdown endpoint"
 authors = ["You <you@example.com>"]
 readme = "README.md"
-packages = [{ include = "nc_markdown_downloader", from = "src" }]
+packages = [{ include = "nc_mvp_knowledge_graph", from = "src" }]
 
 [tool.poetry.dependencies]
 python = ">=3.14.2,<4.0"
@@ -15,16 +15,16 @@ openai = "^2.32.0"
 networkx = "^3.6.1"
 
 [tool.poetry.scripts]
-download_md = "nc_markdown_downloader.1_download_md:app"
-classify_relevance = "nc_markdown_downloader.2_classify_relevance:main"
-extract_concepts = "nc_markdown_downloader.3_extract_concepts:main"
-summarize_concepts = "nc_markdown_downloader.4_summarize_concepts:main"
-consolidate_concepts = "nc_markdown_downloader.5_consolidate_concepts:main"
-load_docs = "nc_markdown_downloader.6_load_docs:main"
-apply_concepts = "nc_markdown_downloader.7_apply_concepts:main"
-build_graph = "nc_markdown_downloader.8_build_graph:main"
-cluster_graph = "nc_markdown_downloader.9_cluster_graph:main"
-label_communities = "nc_markdown_downloader.10_label_communities:main"
+download_md = "nc_mvp_knowledge_graph.1_download_md:app"
+classify_relevance = "nc_mvp_knowledge_graph.2_classify_relevance:main"
+extract_concepts = "nc_mvp_knowledge_graph.3_extract_concepts:main"
+summarize_concepts = "nc_mvp_knowledge_graph.4_summarize_concepts:main"
+consolidate_concepts = "nc_mvp_knowledge_graph.5_consolidate_concepts:main"
+load_docs = "nc_mvp_knowledge_graph.6_load_docs:main"
+apply_concepts = "nc_mvp_knowledge_graph.7_apply_concepts:main"
+build_graph = "nc_mvp_knowledge_graph.8_build_graph:main"
+cluster_graph = "nc_mvp_knowledge_graph.9_cluster_graph:main"
+label_communities = "nc_mvp_knowledge_graph.10_label_communities:main"
 
 [build-system]
 requires = ["poetry-core"]
