@@ -14,7 +14,7 @@ typer = "^0.24.1"
 openai = "^2.32.0"
 
 [tool.poetry.scripts]
-cfmd = "nc_markdown_downloader.main:app"
+download_md = "nc_markdown_downloader.1_download_md:app"
 
 [build-system]
 requires = ["poetry-core"]

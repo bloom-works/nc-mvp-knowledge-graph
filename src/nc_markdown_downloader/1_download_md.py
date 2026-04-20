@@ -16,8 +16,9 @@ from dotenv import load_dotenv
 
 app = typer.Typer(help="Download markdown from URLs using the Cloudflare API.")
 
-OUT_DIR = Path("out")
-MANIFEST_PATH = OUT_DIR / "manifest.csv"
+BASE_OUT_DIR = Path("out")
+MD_OUT_DIR = BASE_OUT_DIR / "md"
+MANIFEST_PATH = BASE_OUT_DIR / "1_manifest" / "manifest.csv"
 DEFAULT_URLS_FILE = Path("urls.txt")
 
 URL_OVERRIDES: dict[str, dict[str, Any]] = {
@@ -72,6 +73,7 @@ class RunState:
 
 
 def load_config() -> Config:
+    """Load Cloudflare API credentials and download settings from environment variables."""
     load_dotenv()
 
     api_token = os.getenv("CLOUDFLARE_API_TOKEN", "").strip()
@@ -96,6 +98,7 @@ def load_config() -> Config:
 
 
 def read_urls(path: Path) -> list[str]:
+    """Read URLs from a text file, skipping blank lines and comments starting with `#`."""
     if not path.exists():
         raise typer.BadParameter(f"URL file not found: {path}")
 
@@ -110,6 +113,7 @@ def read_urls(path: Path) -> list[str]:
 
 
 def url_to_filename(url: str) -> str:
+    """Convert a URL to a safe filesystem filename by flattening the host and path into a `.md` file."""
     parsed = urlparse(url)
     raw = f"{parsed.netloc}{parsed.path}"
 
@@ -129,10 +133,12 @@ def url_to_filename(url: str) -> str:
 
 
 def extract_base_url(url: str) -> str:
+    """Return the lowercase hostname from a URL."""
     return urlparse(url).netloc.lower()
 
 
 def extract_title(markdown_text: str) -> str:
+    """Return the text of the first H1 heading in the markdown, or an empty string if none is found."""
     for line in markdown_text.splitlines():
         stripped = line.strip()
         if stripped.startswith("# "):
@@ -141,6 +147,7 @@ def extract_title(markdown_text: str) -> str:
 
 
 def build_payload(url: str, config: Config) -> dict[str, Any]:
+    """Build the JSON request payload for the Cloudflare Browser Rendering API, applying any per-host overrides."""
     host = extract_base_url(url)
     override = URL_OVERRIDES.get(host, {})
 
@@ -164,6 +171,7 @@ def build_payload(url: str, config: Config) -> dict[str, Any]:
 
 
 def classify_markdown(markdown_text: str) -> str:
+    """Return `"success_with_junk"` if the markdown contains known browser-gate fallback markers, otherwise `"success"`."""
     lower = markdown_text.lower()
 
     junk_markers = [
@@ -180,7 +188,8 @@ def classify_markdown(markdown_text: str) -> str:
 
 
 def ensure_manifest_exists() -> None:
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    """Create the manifest CSV with its header row if it does not already exist."""
+    BASE_OUT_DIR.mkdir(parents=True, exist_ok=True)
 
     if MANIFEST_PATH.exists():
         return
@@ -202,6 +211,7 @@ def ensure_manifest_exists() -> None:
 
 
 def read_existing_manifest_rows() -> list[dict[str, str]]:
+    """Read and return all existing rows from the manifest CSV as a list of dicts."""
     if not MANIFEST_PATH.exists():
         return []
 
@@ -215,6 +225,7 @@ def should_append_manifest_row(
     url: str,
     status: str,
 ) -> bool:
+    """Return True if no existing manifest row already records this URL with this status."""
     matching_rows = [row for row in existing_rows if row.get("url", "").strip() == url]
 
     if not matching_rows:
@@ -228,6 +239,7 @@ def append_manifest_row(
     row: dict[str, str],
     existing_rows: list[dict[str, str]],
 ) -> None:
+    """Append a result row to the manifest CSV and add it to the in-memory rows list."""
     with MANIFEST_PATH.open("a", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(
             f,
@@ -251,6 +263,7 @@ async def fetch_markdown(
     config: Config,
     url: str,
 ) -> str:
+    """Call the Cloudflare Browser Rendering API to fetch a URL as markdown, retrying once on a 429 response."""
     endpoint = (
         f"https://api.cloudflare.com/client/v4/accounts/"
         f"{config.account_id}/browser-rendering/markdown"
@@ -316,8 +329,9 @@ async def process_one(
     existing_rows: list[dict[str, str]],
     url: str,
 ) -> dict[str, str]:
+    """Download, save, and record the result for a single URL, skipping it if the output file already exists."""
     filename = url_to_filename(url)
-    output_path = OUT_DIR / filename
+    output_path = MD_OUT_DIR / filename
     base_url = extract_base_url(url)
     timestamp_utc = datetime.now(UTC).isoformat()
 
@@ -444,6 +458,7 @@ async def process_one(
 
 
 async def run_downloader(url_file: Path) -> None:
+    """Process all URLs from the given file sequentially and print a summary of results."""
     config = load_config()
     ensure_manifest_exists()
 
@@ -516,6 +531,7 @@ def download(
         help="Path to text file containing one URL per line.",
     ),
 ) -> None:
+    """CLI entry point: download markdown for each URL in the given file."""
     asyncio.run(run_downloader(url_file))
 
 
