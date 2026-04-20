@@ -144,3 +144,24 @@ Applies the consolidated concept vocabulary to each document record by matching 
 - Feature text is built from the document's title, all heading texts, and up to 3,000 characters of body excerpt — headings are weighted alongside the title rather than lost in the full body
 - Each canonical concept matches if any of its aliases hits; counts accumulate across all aliases, so a concept with many aliases scores higher on frequency-heavy pages
 - All alias patterns are compiled once at startup rather than per document
+
+## 8_build_graph.py
+
+Constructs a NetworkX graph from the enriched documents and writes it as a GraphML file, connecting documents to their headings, matched concepts, and internal link targets.
+
+**Inputs**
+
+- `out/7_apply_concepts/documents_with_features.json` — the enriched document records produced by `7_apply_concepts.py`
+
+**Outputs**
+
+- `out/8_build_graph/service_graph.graphml` — the graph in GraphML format, readable by tools such as Gephi, NetworkX, and graph databases
+- `out/8_build_graph/graph_summary.json` — counts of nodes and edges by type, plus the number of documents excluded at each filtering stage
+
+**Behaviour**
+
+- No model calls; this is a pure graph construction step
+- Three node types are created: `document` (one per usable page), `concept` (shared across all documents that matched it), and `heading` (also shared — identical headings from different pages collapse onto a single node)
+- Three edge types connect them: `HAS_HEADING`, `HAS_CONCEPT`, and `LINKS_TO`
+- Documents flagged as structural noise (attachment downloads, 404 pages, security verification screens) are excluded before graph construction, even if they passed the earlier relevance filter
+- Generic actions such as `contact` and `request` are suppressed unless the document's title or top headings confirm that action is the page's primary purpose, reducing spurious edges from pages that merely mention the term in passing

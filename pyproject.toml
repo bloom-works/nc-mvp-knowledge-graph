@@ -7,11 +7,12 @@ readme = "README.md"
 packages = [{ include = "nc_markdown_downloader", from = "src" }]
 
 [tool.poetry.dependencies]
-python = "^3.14"
+python = ">=3.14.2,<4.0"
 httpx = "^0.28.1"
 python-dotenv = "^1.2.2"
 typer = "^0.24.1"
 openai = "^2.32.0"
+networkx = "^3.6.1"
 
 [tool.poetry.scripts]
 download_md = "nc_markdown_downloader.1_download_md:app"
@@ -21,6 +22,7 @@ summarize_concepts = "nc_markdown_downloader.4_summarize_concepts:main"
 consolidate_concepts = "nc_markdown_downloader.5_consolidate_concepts:main"
 load_docs = "nc_markdown_downloader.6_load_docs:main"
 apply_concepts = "nc_markdown_downloader.7_apply_concepts:main"
+build_graph = "nc_markdown_downloader.8_build_graph:main"
 
 [build-system]
 requires = ["poetry-core"]
