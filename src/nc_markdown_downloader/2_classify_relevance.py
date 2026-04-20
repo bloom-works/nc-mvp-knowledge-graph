@@ -9,15 +9,18 @@ from dotenv import load_dotenv
 from openai import OpenAI
 
 OUT_DIR = Path("out")
-MANIFEST_PATH = OUT_DIR / "manifest.csv"
-OUTPUT_PATH = OUT_DIR / "manifestRelevant.csv"
+MD_PATH = OUT_DIR / "md"
+MANIFEST_PATH = OUT_DIR / "1_manifest" / "manifest.csv"
+OUTPUT_PATH = OUT_DIR / "2_manifest_relevant" / "manifestRelevant.csv"
 
 
 def is_empty(markdown_text: str) -> bool:
+    """Return True if the markdown text contains no non-whitespace content."""
     return not markdown_text.strip()
 
 
 def read_csv_rows(path: Path) -> list[dict[str, str]]:
+    """Read a CSV file and return its rows as a list of dicts, or an empty list if the file does not exist."""
     if not path.exists():
         return []
 
@@ -26,6 +29,7 @@ def read_csv_rows(path: Path) -> list[dict[str, str]]:
 
 
 def ensure_output_exists() -> None:
+    """Create the relevance output CSV with its header row if it does not already exist."""
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
     if OUTPUT_PATH.exists():
@@ -40,6 +44,7 @@ def ensure_output_exists() -> None:
 
 
 def append_output_row(row: dict[str, str]) -> None:
+    """Append a single classification result row to the output CSV."""
     with OUTPUT_PATH.open("a", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(
             f,
@@ -49,6 +54,7 @@ def append_output_row(row: dict[str, str]) -> None:
 
 
 def build_manifest_index(rows: list[dict[str, str]]) -> list[dict[str, str]]:
+    """Deduplicate manifest rows by filename and filter out any whose markdown file no longer exists on disk."""
     seen_filenames: set[str] = set()
     indexed: list[dict[str, str]] = []
 
@@ -62,7 +68,7 @@ def build_manifest_index(rows: list[dict[str, str]]) -> list[dict[str, str]]:
         if filename in seen_filenames:
             continue
 
-        file_path = OUT_DIR / filename
+        file_path = MD_PATH / filename
         if not file_path.exists():
             continue
 
@@ -78,14 +84,17 @@ def build_manifest_index(rows: list[dict[str, str]]) -> list[dict[str, str]]:
 
 
 def read_existing_relevance_rows() -> list[dict[str, str]]:
+    """Read and return all previously written relevance classification rows."""
     return read_csv_rows(OUTPUT_PATH)
 
 
 def already_classified(existing_rows: list[dict[str, str]], filename: str) -> bool:
+    """Return True if the given filename already has a row in the output CSV."""
     return any((row.get("filename") or "").strip() == filename for row in existing_rows)
 
 
 def get_client_and_model() -> tuple[OpenAI, str]:
+    """Load the OpenAI API key and model name from environment variables and return an initialised client."""
     load_dotenv()
 
     api_key = os.getenv("OPENAI_API_KEY", "").strip()
@@ -98,6 +107,7 @@ def get_client_and_model() -> tuple[OpenAI, str]:
 
 
 def classify_markdown(client: OpenAI, model: str, markdown_text: str) -> bool:
+    """Ask the OpenAI model whether the given markdown page contains meaningful user-facing content, returning True if relevant."""
     truncated_text = markdown_text[:18000]
 
     prompt = (
@@ -141,6 +151,7 @@ Markdown:
 
 
 def main() -> None:
+    """Classify every unprocessed markdown file from the manifest and write results to the relevance output CSV."""
     ensure_output_exists()
 
     manifest_rows = read_csv_rows(MANIFEST_PATH)
@@ -165,7 +176,7 @@ def main() -> None:
             skipped += 1
             continue
 
-        file_path = OUT_DIR / filename
+        file_path = MD_PATH / filename
         markdown_text = file_path.read_text(encoding="utf-8", errors="ignore")
 
         if is_empty(markdown_text):

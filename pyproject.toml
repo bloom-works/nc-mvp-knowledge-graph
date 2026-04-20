@@ -15,6 +15,7 @@ openai = "^2.32.0"
 
 [tool.poetry.scripts]
 download_md = "nc_markdown_downloader.1_download_md:app"
+classify_relevance = "nc_markdown_downloader.2_classify_relevance:main"
 
 [build-system]
 requires = ["poetry-core"]

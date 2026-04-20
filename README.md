@@ -17,3 +17,21 @@ Downloads a list of URLs as markdown using the [Cloudflare Browser Rendering API
 - Applies per-host overrides (extended timeouts, custom user-agent strings) for sites known to be slow or bot-aware
 - Flags downloaded pages that contain known browser-gate fallback markers as `success_with_junk`
 - Stops early if too many consecutive 429 rate-limit responses are received
+
+## 2_classify_relevance.py
+
+Reads the downloaded markdown files and uses an OpenAI model to decide whether each page contains meaningful content worth keeping for later processing.
+
+**Inputs**
+- `out/1_manifest/manifest.csv` — the manifest produced by `1_download_md.py`
+- `out/md/` — the downloaded markdown files
+- `.env` — must contain `OPENAI_API_KEY`; `OPENAI_MODEL` is optional (defaults to `gpt-5.4-nano`)
+
+**Outputs**
+- `out/2_manifest_relevant/manifestRelevant.csv` — one row per file with columns `url`, `filename`, and `isRelevant` (`True`/`False`)
+
+**Behaviour**
+- Skips files that already have a row in the output CSV, so the script is safe to re-run incrementally
+- Marks empty files as `False` immediately without calling the model
+- Truncates each page to 18,000 characters before sending to the model to stay within context limits
+- The model is instructed to lean toward `True` when uncertain, so only clear junk (browser gates, blocked pages, empty content) is excluded
