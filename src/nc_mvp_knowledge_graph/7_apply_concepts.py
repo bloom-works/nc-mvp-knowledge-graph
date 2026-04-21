@@ -18,7 +18,7 @@ EXTRACT_CONCEPTS_DIR = OUT_DIR / "7_apply_concepts"
 OUTPUT_DOCUMENTS_PATH = EXTRACT_CONCEPTS_DIR / "documents_with_concepts.json"
 SUMMARY_OUTPUT_PATH = EXTRACT_CONCEPTS_DIR / "concepts_summary.json"
 
-BODY_CHARS = 3000
+BODY_CHARS = 5000
 
 
 def compile_concept_patterns(

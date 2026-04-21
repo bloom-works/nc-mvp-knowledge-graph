@@ -204,7 +204,7 @@ Applies the consolidated concept vocabulary to each document record by matching 
 **Behaviour**
 
 - No model calls; matching is done entirely with pre-compiled word-boundary regexes
-- Feature text is built from the document's title, all heading texts, and up to 3,000 characters of body excerpt — headings are weighted alongside the title rather than lost in the full body
+- Feature text is built from the document's title, all heading texts, and up to 5,000 characters of body excerpt — headings are weighted alongside the title rather than lost in the full body
 - Each canonical concept matches if any of its aliases hits; counts accumulate across all aliases, so a concept with many aliases scores higher on frequency-heavy pages
 - All alias patterns are compiled once at startup rather than per document
 

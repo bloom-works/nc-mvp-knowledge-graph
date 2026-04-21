@@ -12,10 +12,12 @@ OUT_DIR = Path("out")
 SUMMARY_PATH = OUT_DIR / "4_summarize_concepts" / "document_concepts_summary.json"
 OUTPUT_PATH = OUT_DIR / "5_consolidate_concepts" / "document_concepts_consolidated.json"
 
+MODEL = "gpt-5.4"
+
 MIN_ACTION_COUNT = 2
 MIN_OBJECT_COUNT = 2  # was 3
-MAX_ACTIONS = 14
-MAX_OBJECTS = 24
+MAX_ACTIONS = 20
+MAX_OBJECTS = 30
 MAX_WORDS_PER_CANDIDATE = 5  # was 4
 
 JUNK_SUBSTRINGS = [
@@ -83,7 +85,7 @@ def get_client_and_model() -> tuple[OpenAI, str]:
     load_dotenv()
 
     api_key = os.getenv("OPENAI_API_KEY", "").strip()
-    model = "gpt-5.4-mini"  # use a better model for this
+    model = MODEL
 
     if not api_key:
         raise ValueError("Missing OPENAI_API_KEY in .env")
