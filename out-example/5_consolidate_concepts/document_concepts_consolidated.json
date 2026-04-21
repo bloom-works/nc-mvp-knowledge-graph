@@ -1,0 +1,249 @@
+{
+  "actions": {
+    "report fraud": [
+      "report fraud",
+      "report fraud, waste, or abuse",
+      "report fraud, waste & abuse",
+      "report tax scam",
+      "report scam",
+      "report fraud scam"
+    ],
+    "report workplace accident": [
+      "report a workplace accident",
+      "report workplace accident"
+    ],
+    "submit public comment": [
+      "submit public comment",
+      "submit public comments",
+      "submit written comment"
+    ],
+    "file wage complaint": [
+      "file a wage complaint",
+      "file wage complaint",
+      "file wage and hour complaint"
+    ],
+    "file consumer complaint": [
+      "file a consumer complaint",
+      "file consumer complaint",
+      "file a complaint",
+      "submit a complaint"
+    ],
+    "apply for unemployment benefits": [
+      "apply for unemployment benefits"
+    ],
+    "request public records": [
+      "request public records",
+      "submit public records request",
+      "submit a public records request"
+    ],
+    "check burn ban status": [
+      "check burn ban status",
+      "check wildfire burn ban status"
+    ],
+    "check refund status": [
+      "check refund status"
+    ],
+    "find court date": [
+      "find my court date",
+      "find court date"
+    ],
+    "renew vehicle registration": [
+      "renew vehicle registration"
+    ],
+    "apply for child support services": [
+      "apply for child support services"
+    ],
+    "attend public hearing": [
+      "attend public hearing"
+    ],
+    "apply for a burn permit": [
+      "apply for a burn permit"
+    ],
+    "apply for medicaid": [
+      "apply for medicaid"
+    ],
+    "apply for wic": [
+      "apply for wic"
+    ],
+    "register to vote": [
+      "register to vote"
+    ],
+    "buy a hunting license": [
+      "buy a hunting license"
+    ],
+    "search court records": [
+      "search court records"
+    ],
+    "search unclaimed property": [
+      "search unclaimed property"
+    ]
+  },
+  "objects": {
+    "state tax refund": [
+      "state tax refund",
+      "tax refund"
+    ],
+    "workplace accident": [
+      "workplace accident",
+      "workplace accident report"
+    ],
+    "burn ban": [
+      "statewide burn ban",
+      "open burning ban"
+    ],
+    "public records request": [
+      "public records request"
+    ],
+    "public comment period": [
+      "public comment period",
+      "comment periods",
+      "public comment periods",
+      "epa comment period"
+    ],
+    "soil sample": [
+      "soil testing",
+      "soil samples"
+    ],
+    "vehicle registration": [
+      "vehicle registration"
+    ],
+    "wage complaint": [
+      "wage complaint",
+      "unpaid wages",
+      "youth employment complaint",
+      "e-verify complaint"
+    ],
+    "driver license": [
+      "driver license",
+      "driver's license",
+      "commercial driver license",
+      "driving eligibility certificate",
+      "learner permit"
+    ],
+    "consumer complaint": [
+      "consumer complaint",
+      "consumer complaints"
+    ],
+    "unemployment benefits": [
+      "unemployment benefits",
+      "unemployment insurance"
+    ],
+    "air quality permit": [
+      "air quality permit",
+      "air quality permits"
+    ],
+    "hub certification": [
+      "hub certification",
+      "statewide uniform certification (swuc)"
+    ],
+    "medicaid": [
+      "medicaid",
+      "nc medicaid"
+    ],
+    "warn notice": [
+      "warn notice"
+    ],
+    "court date": [
+      "court date",
+      "court dates"
+    ],
+    "court records": [
+      "court records"
+    ],
+    "burn permit": [
+      "burn permit",
+      "burn permits",
+      "burning permit",
+      "burning permits"
+    ],
+    "child support services": [
+      "child support services",
+      "child support application",
+      "child support order"
+    ],
+    "public hearing": [
+      "public hearing",
+      "public hearings"
+    ],
+    "hunting license": [
+      "hunting license"
+    ],
+    "unclaimed property": [
+      "unclaimed property"
+    ],
+    "wic program": [
+      "wic program",
+      "wic (women, infants, and children)"
+    ],
+    "youth employment certificate": [
+      "youth employment certificate"
+    ],
+    "nursery dealer license": [
+      "nursery dealer license",
+      "nursery dealer license renewal"
+    ],
+    "commercial fishing license": [
+      "commercial fishing license"
+    ],
+    "child care program complaint": [
+      "child care program complaint"
+    ],
+    "safety concern": [
+      "safety concern"
+    ],
+    "safety and health complaint": [
+      "safety and health complaint",
+      "workplace safety and health complaint",
+      "occupational safety and health complaint"
+    ],
+    "workplace safety consultation": [
+      "workplace safety and health consultation",
+      "workplace safety consultation"
+    ]
+  },
+  "dropped": [
+    "access dms documents",
+    "view job seeker events calendar",
+    "add meeting to calendar",
+    "browse press releases",
+    "download brochure",
+    "download pdf",
+    "read press releases",
+    "get directions",
+    "contact deq",
+    "contact doa",
+    "contact ncdol",
+    "contact ncworks career center",
+    "contact an ncworks career center",
+    "sign up for press releases",
+    "sign up for email updates",
+    "sign up for updates",
+    "subscribe to burn ban updates",
+    "subscribe to daily pollen reports",
+    "subscribe to wildfire updates",
+    "view event calendar",
+    "check upcoming events",
+    "search press releases",
+    "filter documents by program type",
+    "sort enforcement procedures",
+    "review laws and regulations",
+    "use community mapping system",
+    "press releases",
+    "news releases",
+    "job seeker events calendar",
+    "ncworks career center",
+    "ncworks career centers",
+    "dms documents",
+    "labor ledger",
+    "employee directory",
+    "meeting agenda",
+    "meeting location",
+    "public meeting calendar",
+    "phone number",
+    "contact information",
+    "media contacts",
+    "accessdeq portal",
+    "ncworks online",
+    "programs and services directory"
+  ]
+}

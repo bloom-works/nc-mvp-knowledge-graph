@@ -1,0 +1,16 @@
+{
+  "input_path": "out/7_apply_concepts/documents_with_concepts.json",
+  "graph_output_path": "out/8_build_graph/service_graph.graphml",
+  "summary_output_path": "out/8_build_graph/graph_summary.json",
+  "candidate_usable_documents": 2561,
+  "excluded_structural_noise_documents": 4,
+  "usable_documents": 2557,
+  "total_nodes": 14759,
+  "total_edges": 29147,
+  "document_nodes": 2557,
+  "concept_nodes": 36,
+  "heading_nodes": 12166,
+  "heading_edges_added": 20013,
+  "concept_edges_added": 447,
+  "link_edges_added": 26256
+}
