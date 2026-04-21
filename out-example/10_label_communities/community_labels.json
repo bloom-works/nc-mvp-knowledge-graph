@@ -1,0 +1,355 @@
+{
+  "labels": [
+    {
+      "community_id": 1,
+      "size": 11,
+      "rule_based_label": "driver license + vehicle registration",
+      "label": "Driver licenses and vehicle registration",
+      "summary": "This community centers on NCDOT/NCDMV services for driver licensing, commercial licenses, driving records, and vehicle title and registration.",
+      "is_meaningful": true,
+      "confidence": "high"
+    },
+    {
+      "community_id": 2,
+      "size": 5,
+      "rule_based_label": "tax refund",
+      "label": "Individual income tax and refunds",
+      "summary": "This small community centers on North Carolina tax pages for filing, refund processes, and related individual income tax information.",
+      "is_meaningful": true,
+      "confidence": "high"
+    },
+    {
+      "community_id": 3,
+      "size": 2,
+      "rule_based_label": "Call Toll-Free + Customer Service Appointment Hours",
+      "label": "Vital records certificate ordering",
+      "summary": "Pages about ordering vital records and related certificate processing, including phone and online order options.",
+      "is_meaningful": true,
+      "confidence": "high"
+    },
+    {
+      "community_id": 4,
+      "size": 2,
+      "rule_based_label": "**College Preparation:** Helping You Plan, Apply, + CFNC News and Events",
+      "label": "College preparation and savings",
+      "summary": "CFNC pages about planning for college, finding schools and events, FAFSA basics, and saving for college.",
+      "is_meaningful": true,
+      "confidence": "high"
+    },
+    {
+      "community_id": 5,
+      "size": 225,
+      "rule_based_label": "state tax refund + hub certification",
+      "label": "North Carolina Department of Administration services",
+      "summary": "This community centers on North Carolina DOA pages covering administration services such as HUB certification, state surplus, parking, and related public programs.",
+      "is_meaningful": true,
+      "confidence": "high"
+    },
+    {
+      "community_id": 6,
+      "size": 58,
+      "rule_based_label": "state tax refund + court records",
+      "label": "Court dates and records",
+      "summary": "North Carolina Judicial Branch pages focused on finding court dates, searching court records, and related court services.",
+      "is_meaningful": true,
+      "confidence": "high"
+    },
+    {
+      "community_id": 7,
+      "size": 49,
+      "rule_based_label": "unemployment benefits + state tax refund",
+      "label": "Unemployment benefits and tax refunds",
+      "summary": "This community centers on state unemployment benefits and tax refund information, with some related press release and contact pages.",
+      "is_meaningful": true,
+      "confidence": "high"
+    },
+    {
+      "community_id": 8,
+      "size": 29,
+      "rule_based_label": "state tax refund + driver license",
+      "label": "Driver licensing and vehicle registration",
+      "summary": "This community centers on North Carolina DMV services such as driver licenses, vehicle registration, driving records, and related inspections.",
+      "is_meaningful": true,
+      "confidence": "high"
+    },
+    {
+      "community_id": 9,
+      "size": 28,
+      "rule_based_label": "state tax refund + medicaid",
+      "label": "State press releases and announcements",
+      "summary": "A cluster of North Carolina government press releases, mainly from the state press releases listing with topics including taxes, Medicaid, public hearings, and official announcements.",
+      "is_meaningful": true,
+      "confidence": "high"
+    },
+    {
+      "community_id": 10,
+      "size": 26,
+      "rule_based_label": "The LEAD Feed + Star Jobs",
+      "label": "LEAD Feed and Star Jobs",
+      "summary": "A cluster of North Carolina Commerce pages focused on the LEAD Feed, Star Jobs, and related workforce and child care information.",
+      "is_meaningful": true,
+      "confidence": "high"
+    },
+    {
+      "community_id": 11,
+      "size": 22,
+      "rule_based_label": "state tax refund + medicaid",
+      "label": "State tax refund and Medicaid",
+      "summary": "This community is centered on North Carolina state tax refund content, with some Medicaid and related public notice pages mixed in.",
+      "is_meaningful": true,
+      "confidence": "high"
+    },
+    {
+      "community_id": 12,
+      "size": 21,
+      "rule_based_label": "state tax refund + medicaid",
+      "label": "State tax refund and Medicaid",
+      "summary": "This community is centered on North Carolina government source pages related mainly to state tax refunds and Medicaid, with some surrounding site boilerplate and labor news pages.",
+      "is_meaningful": true,
+      "confidence": "medium"
+    },
+    {
+      "community_id": 13,
+      "size": 19,
+      "rule_based_label": "public hearing + air quality permit",
+      "label": "Air quality public hearings and permits",
+      "summary": "This community centers on North Carolina DEQ press releases and public hearing notices related mainly to air quality permits and rules.",
+      "is_meaningful": true,
+      "confidence": "high"
+    },
+    {
+      "community_id": 14,
+      "size": 13,
+      "rule_based_label": "burn ban + soil sample",
+      "label": "Agriculture press releases",
+      "summary": "This community is dominated by North Carolina Department of Agriculture and Consumer Services press releases covering agriculture, forestry, burn bans, and related enforcement notices.",
+      "is_meaningful": true,
+      "confidence": "high"
+    },
+    {
+      "community_id": 15,
+      "size": 11,
+      "rule_based_label": "Documents + Related Content",
+      "label": "Rural economic development programs",
+      "summary": "Pages about North Carolina rural economic development, planning, grant programs, and related agencies.",
+      "is_meaningful": true,
+      "confidence": "high"
+    },
+    {
+      "community_id": 16,
+      "size": 10,
+      "rule_based_label": "medicaid",
+      "label": "Labor department press releases",
+      "summary": "This community is centered on North Carolina Department of Labor press release pages and related announcements.",
+      "is_meaningful": true,
+      "confidence": "high"
+    },
+    {
+      "community_id": 17,
+      "size": 10,
+      "rule_based_label": "medicaid",
+      "label": "NCDHHS press releases",
+      "summary": "A cluster of North Carolina Department of Health and Human Services press release pages covering public health and Medicaid-related announcements.",
+      "is_meaningful": true,
+      "confidence": "high"
+    },
+    {
+      "community_id": 18,
+      "size": 8,
+      "rule_based_label": "medicaid",
+      "label": "Newsletter articles on health and disability",
+      "summary": "A small cluster of NCDHHS newsletter articles covering public health topics, Medicaid mentions, and disability-related awareness content.",
+      "is_meaningful": true,
+      "confidence": "high"
+    },
+    {
+      "community_id": 19,
+      "size": 7,
+      "rule_based_label": "Grants Management Documents",
+      "label": "Grants management documents",
+      "summary": "Pages from the North Carolina Department of Commerce grants and incentives section listing grants management documents.",
+      "is_meaningful": true,
+      "confidence": "high"
+    },
+    {
+      "community_id": 20,
+      "size": 7,
+      "rule_based_label": "state tax refund + driver license",
+      "label": "State tax refund and driver license",
+      "summary": "This community appears to group North Carolina government service pages focused on state tax refunds, with some related driver license and Medicaid content mixed in.",
+      "is_meaningful": true,
+      "confidence": "medium"
+    },
+    {
+      "community_id": 21,
+      "size": 6,
+      "rule_based_label": "consumer complaint",
+      "label": "Consumer complaints",
+      "summary": "This community centers on filing consumer complaints and related consumer protection guidance.",
+      "is_meaningful": true,
+      "confidence": "high"
+    },
+    {
+      "community_id": 22,
+      "size": 6,
+      "rule_based_label": "AddToAny share buttons + Associated Files:",
+      "label": "Science and innovation programs",
+      "summary": "Pages about North Carolina commerce science, technology, and innovation programs, including a small business grant program and related board and reports.",
+      "is_meaningful": true,
+      "confidence": "high"
+    },
+    {
+      "community_id": 23,
+      "size": 6,
+      "rule_based_label": "state tax refund + public comment period",
+      "label": "Public notices and election updates",
+      "summary": "This small community connects public notices and hearings with North Carolina election-related news and updates.",
+      "is_meaningful": true,
+      "confidence": "high"
+    },
+    {
+      "community_id": 24,
+      "size": 4,
+      "rule_based_label": "**Rural Building Reuse Program** + Building Reuse | State Rural Grants",
+      "label": "State rural grants",
+      "summary": "This community covers North Carolina state rural grant pages, including building reuse, demolition, infrastructure, and county distress rankings.",
+      "is_meaningful": true,
+      "confidence": "high"
+    },
+    {
+      "community_id": 25,
+      "size": 4,
+      "rule_based_label": "state tax refund + medicaid",
+      "label": "Noisy navigation or listing pages",
+      "summary": "The cluster is dominated by utility menu pages and a mix of North Carolina DHHS news items rather than a clear single service topic.",
+      "is_meaningful": false,
+      "confidence": "medium"
+    },
+    {
+      "community_id": 26,
+      "size": 4,
+      "rule_based_label": "state tax refund",
+      "label": "North Carolina state historical and parks news",
+      "summary": "This small community is centered on North Carolina DNCR press releases about state historic sites, museums, parks, and related announcements.",
+      "is_meaningful": true,
+      "confidence": "high"
+    },
+    {
+      "community_id": 27,
+      "size": 3,
+      "rule_based_label": "Press Releases + [Drought intensifies in North Carolina ](https://www.deq.nc.gov/news/press-releases/news/press-releases/2026/04/02/drought-intensifies-north-carolina)",
+      "label": "Environmental quality press releases",
+      "summary": "A small cluster of North Carolina Department of Environmental Quality press releases about drought, drinking water, coastal resources, floodplain maps, and related announcements.",
+      "is_meaningful": true,
+      "confidence": "high"
+    },
+    {
+      "community_id": 28,
+      "size": 3,
+      "rule_based_label": "state tax refund",
+      "label": "State insurance and safety news",
+      "summary": "This small community is centered on North Carolina Department of Insurance press releases about insurance, hearings, and public safety topics.",
+      "is_meaningful": true,
+      "confidence": "medium"
+    },
+    {
+      "community_id": 29,
+      "size": 3,
+      "rule_based_label": "state tax refund",
+      "label": "State Treasurer finance and tax documents",
+      "summary": "This community centers on North Carolina State Treasurer releases about local government finance, debt, bonds, and retiree tax documentation.",
+      "is_meaningful": true,
+      "confidence": "high"
+    },
+    {
+      "community_id": 30,
+      "size": 3,
+      "rule_based_label": "state tax refund",
+      "label": "Corrections and parole press releases",
+      "summary": "This small community is centered on North Carolina corrections-related press releases, including prison staffing, supervision, parole, and related notices.",
+      "is_meaningful": true,
+      "confidence": "high"
+    },
+    {
+      "community_id": 31,
+      "size": 3,
+      "rule_based_label": "state tax refund",
+      "label": "State tax refund",
+      "summary": "The community is labeled as state tax refund, but the strongest documents appear to be Utility Menu pages rather than substantive content.",
+      "is_meaningful": false,
+      "confidence": "medium"
+    },
+    {
+      "community_id": 32,
+      "size": 2,
+      "rule_based_label": "Governor Josh Stein + About the Office of the Governor",
+      "label": "Governor Josh Stein and Office of the Governor",
+      "summary": "This small community centers on North Carolina Governor Josh Stein and general information about the Office of the Governor.",
+      "is_meaningful": true,
+      "confidence": "high"
+    },
+    {
+      "community_id": 33,
+      "size": 2,
+      "rule_based_label": "state tax refund",
+      "label": "Parks and recreation",
+      "summary": "This small community is centered on North Carolina parks, trails, camping, and accessible recreation pages.",
+      "is_meaningful": true,
+      "confidence": "high"
+    },
+    {
+      "community_id": 34,
+      "size": 2,
+      "rule_based_label": "**College Preparation:** Helping You Plan, Apply, + CFNC News and Events",
+      "label": "College preparation and financial aid",
+      "summary": "Pages about planning for college, finding schools, FAFSA, events, and college savings tools.",
+      "is_meaningful": true,
+      "confidence": "high"
+    },
+    {
+      "community_id": 35,
+      "size": 2,
+      "rule_based_label": "Educational Attainment + Key Highlights:",
+      "label": "North Carolina employment projections",
+      "summary": "Documents about North Carolina employment projections, occupational trends, wages, and educational attainment.",
+      "is_meaningful": true,
+      "confidence": "high"
+    },
+    {
+      "community_id": 36,
+      "size": 2,
+      "rule_based_label": "Additional Incentives & Information + Competitive Incentives",
+      "label": "Grants and business incentives",
+      "summary": "North Carolina commerce pages about grant and incentive programs, including job development and public infrastructure funding.",
+      "is_meaningful": true,
+      "confidence": "high"
+    },
+    {
+      "community_id": 37,
+      "size": 2,
+      "rule_based_label": "Comment Period for a set of Rules Governing the N.C. Department of Commerce + Current Initiatives",
+      "label": "N.C. Department of Commerce initiatives and rules",
+      "summary": "Pages about current initiatives, economic development planning, hurricane recovery, and rules for the N.C. Department of Commerce.",
+      "is_meaningful": true,
+      "confidence": "high"
+    },
+    {
+      "community_id": 38,
+      "size": 2,
+      "rule_based_label": "AddToAny share buttons + More Than 960 Active Licenses Currently Available",
+      "label": "North Carolina business and occupational licenses",
+      "summary": "Pages about North Carolina licensing information, including occupational and business licenses and the NC Business and Occupational License Database.",
+      "is_meaningful": true,
+      "confidence": "high"
+    },
+    {
+      "community_id": 39,
+      "size": 2,
+      "rule_based_label": "OSH Enforcement Procedures",
+      "label": "OSH enforcement procedures",
+      "summary": "Pages about occupational safety and health enforcement procedures.",
+      "is_meaningful": true,
+      "confidence": "high"
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+[
+  {
+    "node_id": "doc:historicsites.nc.gov_index.md",
+    "filename": "historicsites.nc.gov_index.md",
+    "title": "Home",
+    "url": "https://historicsites.nc.gov/",
+    "reasons": [
+      "generic_title"
+    ]
+  },
+  {
+    "node_id": "doc:medicaid.ncdhhs.gov_index.md",
+    "filename": "medicaid.ncdhhs.gov_index.md",
+    "title": "Home",
+    "url": "https://medicaid.ncdhhs.gov/",
+    "reasons": [
+      "generic_title"
+    ]
+  },
+  {
+    "node_id": "doc:www.labor.nc.gov_index.md",
+    "filename": "www.labor.nc.gov_index.md",
+    "title": "Home",
+    "url": "https://www.labor.nc.gov/",
+    "reasons": [
+      "generic_title"
+    ]
+  },
+  {
+    "node_id": "doc:www.nc.gov_index.md",
+    "filename": "www.nc.gov_index.md",
+    "title": "Home",
+    "url": "https://www.nc.gov/",
+    "reasons": [
+      "generic_title"
+    ]
+  },
+  {
+    "node_id": "doc:www.nc.gov_living.md",
+    "filename": "www.nc.gov_living.md",
+    "title": "Living",
+    "url": "https://www.nc.gov/living",
+    "reasons": [
+      "generic_title"
+    ]
+  },
+  {
+    "node_id": "doc:www.nc.gov_state-north-carolina-directory.md",
+    "filename": "www.nc.gov_state-north-carolina-directory.md",
+    "title": "State of North Carolina Directory",
+    "url": "https://www.nc.gov/state-north-carolina-directory",
+    "reasons": [
+      "generic_title"
+    ]
+  },
+  {
+    "node_id": "doc:www.nc.gov_working.md",
+    "filename": "www.nc.gov_working.md",
+    "title": "Working",
+    "url": "https://www.nc.gov/working",
+    "reasons": [
+      "generic_title"
+    ]
+  },
+  {
+    "node_id": "doc:www.nc.gov_your-government_state-organizations.md",
+    "filename": "www.nc.gov_your-government_state-organizations.md",
+    "title": "North Carolina State Organizations A to Z",
+    "url": "https://www.nc.gov/your-government/state-organizations",
+    "reasons": [
+      "generic_title"
+    ]
+  },
+  {
+    "node_id": "doc:www.ncagr.gov_services.md",
+    "filename": "www.ncagr.gov_services.md",
+    "title": "Services",
+    "url": "https://www.ncagr.gov/services",
+    "reasons": [
+      "generic_title"
+    ]
+  },
+  {
+    "node_id": "doc:www.ncdot.gov_dmv_Pages_default.aspx.md",
+    "filename": "www.ncdot.gov_dmv_Pages_default.aspx.md",
+    "title": "N.C. Department of Transportation",
+    "url": "https://www.ncdot.gov/dmv/Pages/default.aspx",
+    "reasons": [
+      "generic_title"
+    ]
+  },
+  {
+    "node_id": "doc:www.ncparks.gov_index.md",
+    "filename": "www.ncparks.gov_index.md",
+    "title": "Home",
+    "url": "https://www.ncparks.gov/",
+    "reasons": [
+      "generic_title"
+    ]
+  }
+]
